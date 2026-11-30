@@ -49,11 +49,11 @@ main{max-width:640px;margin:0 auto;
 body.con-acciones main{padding-bottom:calc(var(--navh) + 100px + env(safe-area-inset-bottom))}
 
 /* Nav inferior */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;display:grid;grid-template-columns:repeat(5,1fr);
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;display:grid;grid-template-columns:repeat(6,1fr);
   padding:6px max(4px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
   box-shadow:0 -4px 16px rgba(31,29,58,.08)}
 .nav button{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  font-size:10.5px;color:#8a8fa3;position:relative;font-weight:500}
+  font-size:10px;color:#8a8fa3;position:relative;font-weight:500;white-space:nowrap;letter-spacing:-.1px}
 .nav button svg{width:24px;height:24px}
 .nav button.active{color:var(--orange);font-weight:600}
 .nbadge{position:absolute;top:1px;left:calc(50% + 5px);background:var(--red);color:#fff;font-size:10px;min-width:18px;
@@ -62,6 +62,7 @@ body.con-acciones main{padding-bottom:calc(var(--navh) + 100px + env(safe-area-i
 /* Genéricos */
 .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px}
 .view-title{font-size:18px;font-weight:700;margin:4px 2px 12px;display:flex;align-items:center;gap:8px}
+.sec-link{color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;display:flex;align-items:center;gap:6px}
 .sec{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:18px 4px 8px;
   display:flex;align-items:center;gap:6px}
 .empty{text-align:center;color:var(--muted);padding:34px 16px;background:#fff;border-radius:16px;box-shadow:var(--shadow);line-height:1.6}
@@ -77,7 +78,9 @@ body.con-acciones main{padding-bottom:calc(var(--navh) + 100px + env(safe-area-i
 .btn-link{color:var(--red);font-weight:600;font-size:14px;padding:12px 4px;margin-top:6px;display:block;width:100%;text-align:center}
 
 /* Buscador */
-.search{position:relative;margin-bottom:12px}
+.buscar-fila{display:flex;gap:8px;margin-bottom:12px}
+.buscar-fila .btn{flex:none;padding:0 14px}
+.search{position:relative;flex:1;min-width:0}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#9095a8}
 .search .input{padding-left:40px;box-shadow:var(--shadow);border-color:transparent}
 
@@ -275,7 +278,8 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
 <main id="app"></main>
 
 <nav class="nav" aria-label="Secciones">
-  <button data-action="go" data-to="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="3.75"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="3.75"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Lugares</button>
+  <button data-action="go" data-to="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v17l-2.3-1.6L14.3 20 12 18.4 9.7 20l-2.4-1.6L5 20z"/><path d="M9 8h6M9 12h6"/></svg>Consumo</button>
+  <button data-action="go" data-to="lugares"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="3.75"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="3.75"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Lugares</button>
   <button data-action="go" data-to="acabar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 11v2"/><path d="M6 10.5v3"/></svg>Por acabar<span class="nbadge" hidden></span></button>
   <button data-action="go" data-to="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/></svg>Compras<span class="nbadge" hidden></span></button>
   <button data-action="go" data-to="gastos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18"/><path d="M6 17v-6"/><path d="M11 17V5"/><path d="M16 17v-9"/><path d="M21 17v-3"/></svg>Gastos</button>
@@ -292,7 +296,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
 
   /* ===================== Constantes ===================== */
   var LS_KEY = 'comandacasera_v1';
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var UNIDADES = ['unid.', 'paq.', 'kg', 'g', 'L', 'ml'];
   var PASO = { 'unid.': 1, 'paq.': 1, 'kg': 0.5, 'L': 0.5, 'g': 100, 'ml': 100 };
   var COLORES = ['#f7a823', '#2f6fde', '#1f9d55', '#e5484d', '#7b4fd6', '#14b8c4', '#ec4899', '#64748b'];
@@ -445,7 +449,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
     var parts = location.hash.replace(/^#\/?/, '').split('/');
     var v = parts[0], id = decodeURIComponent(parts[1] || '');
     if (v === 'lugar' && lugarById(id)) return { v: 'lugar', id: id };
-    if (['acabar', 'compras', 'gastos', 'ajustes'].indexOf(v) >= 0) return { v: v };
+    if (['lugares', 'acabar', 'compras', 'gastos', 'ajustes'].indexOf(v) >= 0) return { v: v };
     return { v: 'home' };
   }
   function go(path) {
@@ -460,14 +464,14 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
     ui.lastView = key;
 
     $('#sub').textContent = data.casa ? 'Casa · ' + data.casa : 'Casa';
-    var navKey = r.v === 'lugar' ? 'home' : r.v;
+    var navKey = r.v === 'lugar' ? 'lugares' : r.v;
     $$('.nav button').forEach(function (b) { b.classList.toggle('active', b.dataset.to === navKey); });
     var nb = bajos(data.productos).length;
     $$('.nbadge').forEach(function (b) { b.textContent = nb > 99 ? '99+' : nb; b.hidden = !nb; });
     document.body.classList.toggle('con-acciones', r.v === 'lugar');
 
     // En inicio, si sólo cambian los datos, refrescamos el cuerpo para no perder el foco del buscador
-    if (r.v === 'home' && !changed && $('#home-body')) { $('#home-body').innerHTML = homeBody(); return; }
+    if (r.v === 'home' && !changed && $('#home-body')) { $('#home-body').innerHTML = consumoBody(); return; }
     $('#app').innerHTML = VIEWS[r.v](r);
     if (changed) window.scrollTo(0, 0);
   }
@@ -503,13 +507,6 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
   }
 
   function homeBody() {
-    var q = ui.q.trim();
-    if (q) {
-      var nq = norm(q);
-      var res = data.productos.filter(function (p) { return norm(p.nombre).indexOf(nq) >= 0; }).sort(byNombre);
-      if (!res.length) return '<div class="empty"><span class="big">🔎</span>No encontramos “' + esc(q) + '”.</div>';
-      return '<div class="sec">Resultados (' + res.length + ')</div>' + res.map(function (p) { return prodRow(p, { lugar: true }); }).join('');
-    }
     var nb = bajos(data.productos).length;
     var banner = nb ? '<div class="banner"><span>⚠️ ' + (nb === 1 ? '1 producto se está acabando' : nb + ' productos se están acabando') + '</span>' +
       '<button data-action="go" data-to="acabar">Ver lista</button></div>' : '';
@@ -517,11 +514,35 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
       '<button class="lugar-card nuevo" data-action="nuevo-lugar"><span class="mas">+</span>Nuevo lugar</button></div>';
   }
 
+  // Pantalla principal: todos los productos con − / + agrupados por lugar
+  function consumoBody() {
+    var q = ui.q.trim();
+    if (q) {
+      var nq = norm(q);
+      var res = data.productos.filter(function (p) { return norm(p.nombre).indexOf(nq) >= 0; }).sort(byNombre);
+      if (!res.length) return '<div class="empty"><span class="big">🔎</span>No encontramos “' + esc(q) + '”.</div>';
+      return '<div class="sec">Resultados (' + res.length + ')</div>' + res.map(function (p) { return prodRow(p, { lugar: true }); }).join('');
+    }
+    if (!data.productos.length) return '<div class="empty"><span class="big">🧾</span>Todavía no cargaste productos.<br>' +
+      'Tocá <b>＋ Producto</b> para cargar el primero y después registrá acá lo que vas consumiendo.</div>';
+    return data.lugares.map(function (l) {
+      var ps = prodsDe(l.id); if (!ps.length) return '';
+      return '<div class="sec"><button class="sec-link" data-action="open-lugar" data-id="' + esc(l.id) + '">' +
+        '<span class="figura sm ' + l.forma + '" style="background:' + l.color + '">' + esc(l.emoji) + '</span>' + esc(l.nombre) + '</button></div>' +
+        ps.map(function (p) { return prodRow(p); }).join('');
+    }).join('');
+  }
+
   var VIEWS = {
     home: function () {
-      return '<div class="search">' + ICON.search +
+      return '<div class="buscar-fila"><div class="search">' + ICON.search +
         '<input id="buscar" class="input" type="search" placeholder="Buscar producto…" autocomplete="off" enterkeyhint="search" value="' + esc(ui.q) + '"></div>' +
-        '<div id="home-body">' + homeBody() + '</div>';
+        '<button class="btn green" data-action="nuevo-prod">＋ Producto</button></div>' +
+        '<div id="home-body">' + consumoBody() + '</div>';
+    },
+
+    lugares: function () {
+      return '<h2 class="view-title">📍 Lugares</h2>' + homeBody();
     },
 
     lugar: function (r) {
@@ -537,7 +558,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
         '<div class="acciones"><div class="in">' +
         '<button class="btn green" data-action="nuevo-prod" data-lugar="' + lid + '">＋ Agregar</button>' +
         '<button class="btn violet" data-action="compra" data-lugar="' + lid + '">🛍 Compra</button>' +
-        '<button class="btn blue" data-action="go" data-to="home">← Volver</button></div></div>';
+        '<button class="btn blue" data-action="go" data-to="lugares">← Volver</button></div></div>';
     },
 
     acabar: function () {
@@ -966,7 +987,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
         data.compras.forEach(function (c) { if (c.lugarId === l.id) c.lugarId = dest; });
         data.lugares = data.lugares.filter(function (x) { return x !== l; });
         save(); closeParent();
-        if (parseRoute().v === 'home' && location.hash.indexOf('lugar') >= 0) go(''); else render();
+        if (location.hash.indexOf('#/lugar/') === 0) go('lugares'); else render();
         toast('Lugar borrado', 'ok');
       }
     });
@@ -1083,7 +1104,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
   });
 
   document.addEventListener('input', function (e) {
-    if (e.target.id === 'buscar') { ui.q = e.target.value; $('#home-body').innerHTML = homeBody(); }
+    if (e.target.id === 'buscar') { ui.q = e.target.value; $('#home-body').innerHTML = consumoBody(); }
   });
   document.addEventListener('change', function (e) {
     var t = e.target;

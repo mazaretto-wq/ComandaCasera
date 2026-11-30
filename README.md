@@ -38,7 +38,8 @@ Andá a **Ajustes → Activar notificaciones** y aceptá el permiso.
 
 | Pantalla | Para qué sirve |
 |---|---|
-| **Lugares** | Tus "mesas": Heladera, Freezer, Alacena, etc. Tocá una para ver sus productos. Arriba tenés un buscador. |
+| **Consumo** (inicio) | Lo primero que ves. Todos tus productos agrupados por lugar: tocá **−** cada vez que usás algo. Arriba, buscador y botón **＋ Producto**. |
+| **Lugares** | Tus "mesas": Heladera, Freezer, Alacena, etc. Tocá una para ver sus productos. |
 | **Dentro de un lugar** | Tocá **−** cada vez que usás algo y **+** para corregir. ✏️ para editar. Abajo: **Agregar** producto, cargar **Compra** o **Volver**. |
 | **Por acabar** | Lo que se terminó y lo que queda poco. |
 | **Compras** | Lista automática con lo que hay que comprar, cantidad sugerida y costo estimado. Tildá mientras comprás y tocá **Registrar tildados**, o usá el botón **$** para poner el precio real. |

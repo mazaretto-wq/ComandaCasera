@@ -142,6 +142,39 @@ body.con-acciones main{padding-bottom:calc(var(--navh) + 100px + env(safe-area-i
   background:linear-gradient(rgba(236,238,243,0),var(--bg) 35%)}
 .acciones .in{max-width:612px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 
+/* Consumo estilo comanda */
+.cats{display:grid;grid-template-rows:repeat(2,58px);grid-auto-flow:column;grid-auto-columns:calc((100% - 16px) / 3);gap:8px;
+  overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin}
+.cat{background:#8e8cc9;color:#fff;border-radius:8px;padding:8px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;
+  font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;line-height:1.15;position:relative;scroll-snap-align:start;
+  box-shadow:0 2px 6px rgba(31,29,58,.12);min-width:0}
+.cat .ce{font-size:18px;line-height:1}
+.cat .cn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat.on{background:var(--navy)}
+.cat .badge{top:5px;right:5px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:#fff;border-radius:12px;box-shadow:var(--shadow);aspect-ratio:1/1.08;position:relative;overflow:hidden;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px 12px;text-align:center;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;border:2px solid transparent;transition:transform .08s}
+.tile:active{transform:scale(.95)}
+.tile.poco{border-color:var(--orange);background:#fffaf0}
+.tile.agotado{border-color:var(--red);background:#fff5f5}
+.tile.agotado .te{filter:grayscale(1);opacity:.5}
+.tile .te{font-size:38px;line-height:1.1}
+.tile .tn{font-size:12px;font-weight:600;line-height:1.2;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  overflow-wrap:anywhere;max-width:100%}
+.tile .tq{font-size:12px;font-weight:700;color:var(--navy);margin-top:2px}
+.tile .tq small{font-weight:500;color:var(--muted)}
+.tile .tbar{position:absolute;left:0;right:0;bottom:0;height:5px;background:#eceef3}
+.tile .tbar span{display:block;height:100%}
+.tile .tedit{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:8px;background:#eef0f6;color:var(--blue);display:grid;place-items:center}
+.tile .tedit svg{width:15px;height:15px}
+.tile .ttag{position:absolute;top:6px;left:6px;font-size:9.5px;font-weight:700;color:#fff;border-radius:6px;padding:1px 5px}
+.tile.flash{animation:flash .35s}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(247,168,35,.9)}100%{box-shadow:0 0 0 12px rgba(247,168,35,0)}}
+.emoji-auto{display:flex;gap:8px;align-items:center}
+.emoji-auto .prev{width:46px;height:46px;border-radius:12px;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center;font-size:26px;flex:none}
+
 /* Compras */
 .total-card{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .total-card small{display:block;color:var(--muted);font-size:12px}
@@ -296,7 +329,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
 
   /* ===================== Constantes ===================== */
   var LS_KEY = 'comandacasera_v1';
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var UNIDADES = ['unid.', 'paq.', 'kg', 'g', 'L', 'ml'];
   var PASO = { 'unid.': 1, 'paq.': 1, 'kg': 0.5, 'L': 0.5, 'g': 100, 'ml': 100 };
   var COLORES = ['#f7a823', '#2f6fde', '#1f9d55', '#e5484d', '#7b4fd6', '#14b8c4', '#ec4899', '#64748b'];
@@ -307,6 +340,29 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
   };
+
+  // Emoji automático según el nombre del producto (se puede cambiar al editarlo)
+  var EMOJI_MAP = [
+    ['leche', '🥛'], ['yogur', '🥛'], ['queso', '🧀'], ['manteca', '🧈'], ['huevo', '🥚'], ['jamon', '🥓'], ['fiambre', '🥓'], ['salame', '🥓'],
+    ['pan', '🍞'], ['galletit', '🍪'], ['galleta', '🍪'], ['bizcoch', '🍪'], ['factura', '🥐'], ['medialuna', '🥐'], ['torta', '🍰'],
+    ['fideo', '🍝'], ['pasta', '🍝'], ['tallarin', '🍝'], ['arroz', '🍚'], ['harina', '🌾'], ['polenta', '🌽'], ['avena', '🥣'], ['cereal', '🥣'],
+    ['azucar', '🍬'], ['sal', '🧂'], ['aceite', '🫒'], ['vinagre', '🫙'], ['mayonesa', '🫙'], ['ketchup', '🍅'], ['tomate', '🍅'], ['pure', '🍅'],
+    ['lata', '🥫'], ['atun', '🐟'], ['pescado', '🐟'], ['merluza', '🐟'], ['pollo', '🍗'], ['carne', '🥩'], ['bife', '🥩'], ['milanesa', '🥩'],
+    ['picada', '🥩'], ['asado', '🥩'], ['hamburgues', '🍔'], ['salchicha', '🌭'], ['pizza', '🍕'], ['empanada', '🥟'], ['helado', '🍨'],
+    ['papa', '🥔'], ['batata', '🍠'], ['cebolla', '🧅'], ['ajo', '🧄'], ['zanahoria', '🥕'], ['lechuga', '🥬'], ['verdura', '🥬'], ['zapallo', '🎃'],
+    ['manzana', '🍎'], ['banana', '🍌'], ['naranja', '🍊'], ['mandarina', '🍊'], ['limon', '🍋'], ['frutilla', '🍓'], ['uva', '🍇'], ['palta', '🥑'], ['fruta', '🍎'],
+    ['cafe', '☕'], ['yerba', '🧉'], ['mate', '🧉'], ['te ', '🍵'], ['cacao', '🍫'], ['chocolate', '🍫'], ['dulce de leche', '🍯'], ['mermelada', '🍯'], ['miel', '🍯'],
+    ['agua', '💧'], ['soda', '💧'], ['gaseosa', '🥤'], ['coca', '🥤'], ['jugo', '🧃'], ['cerveza', '🍺'], ['birra', '🍺'], ['vino', '🍷'], ['fernet', '🥃'], ['whisky', '🥃'],
+    ['detergente', '🧴'], ['lavandina', '🧴'], ['jabon', '🧼'], ['shampoo', '🧴'], ['acondicionador', '🧴'], ['crema', '🧴'], ['desodorante', '🧴'],
+    ['papel', '🧻'], ['servilleta', '🧻'], ['rollo', '🧻'], ['esponja', '🧽'], ['trapo', '🧽'], ['escoba', '🧹'], ['bolsa', '🛍️'], ['suavizante', '🧺'], ['jabon en polvo', '🧺'],
+    ['pasta dental', '🪥'], ['dent', '🪥'], ['cepillo', '🪥'], ['pañal', '👶'], ['remedio', '💊'], ['ibuprofeno', '💊'], ['perro', '🐶'], ['gato', '🐱'], ['alimento', '🐾']
+  ];
+  function guessEmoji(nombre) {
+    var n = ' ' + String(nombre).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() + ' ';
+    var best = null;
+    EMOJI_MAP.forEach(function (e) { var k = e[0].normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (n.indexOf(k) >= 0 && (!best || k.length > best[0].length)) best = [k, e[1]]; });
+    return best ? best[1] : '';
+  }
 
   /* ===================== Utilidades ===================== */
   function $(s, root) { return (root || document).querySelector(s); }
@@ -372,7 +428,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
         id: str(p.id, 40), nombre: str(p.nombre, 80).trim() || 'Producto',
         lugarId: ids[p.lugarId] ? p.lugarId : lugares[0].id,
         unidad: UNIDADES.indexOf(p.unidad) >= 0 ? p.unidad : 'unid.',
-        cantidad: num(p.cantidad), minimo: num(p.minimo), ideal: num(p.ideal), precio: num(p.precio), avisado: !!p.avisado
+        cantidad: num(p.cantidad), minimo: num(p.minimo), ideal: num(p.ideal), precio: num(p.precio), avisado: !!p.avisado, emoji: str(p.emoji, 8)
       };
     });
     var compras = (Array.isArray(d.compras) ? d.compras : []).filter(function (c) {
@@ -403,7 +459,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
   }
 
   var data = load();
-  var ui = { q: '', mes: 0, lastView: null };
+  var ui = { q: '', mes: 0, lastView: null, cat: 'todos', undo: [] };
 
   function lugarById(id) { return data.lugares.find(function (l) { return l.id === id; }); }
   function prodById(id) { return data.productos.find(function (p) { return p.id === id; }); }
@@ -413,6 +469,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
   function bajos(list) { return list.filter(function (p) { return estado(p) !== 'ok'; }); }
   function valor(list) { return list.reduce(function (s, p) { return s + p.cantidad * (p.precio || 0); }, 0); }
   function paso(u) { return PASO[u] || 1; }
+  function emojiDe(p) { var l = lugarById(p.lugarId); return p.emoji || guessEmoji(p.nombre) || (l ? l.emoji : '📦'); }
   function sugerida(p) { var s = r3(p.ideal - p.cantidad); return s > 0 ? s : paso(p.unidad); }
   function nivel(p) {
     var top = Math.max(p.ideal, p.minimo, paso(p.unidad));
@@ -468,10 +525,10 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
     $$('.nav button').forEach(function (b) { b.classList.toggle('active', b.dataset.to === navKey); });
     var nb = bajos(data.productos).length;
     $$('.nbadge').forEach(function (b) { b.textContent = nb > 99 ? '99+' : nb; b.hidden = !nb; });
-    document.body.classList.toggle('con-acciones', r.v === 'lugar');
+    document.body.classList.toggle('con-acciones', r.v === 'lugar' || r.v === 'home');
 
     // En inicio, si sólo cambian los datos, refrescamos el cuerpo para no perder el foco del buscador
-    if (r.v === 'home' && !changed && $('#home-body')) { $('#home-body').innerHTML = consumoBody(); return; }
+    if (r.v === 'home' && !changed && $('#home-body')) { $('#home-body').innerHTML = consumoBody(); $('#btn-undo').disabled = !ui.undo.length; return; }
     $('#app').innerHTML = VIEWS[r.v](r);
     if (changed) window.scrollTo(0, 0);
   }
@@ -514,31 +571,58 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
       '<button class="lugar-card nuevo" data-action="nuevo-lugar"><span class="mas">+</span>Nuevo lugar</button></div>';
   }
 
-  // Pantalla principal: todos los productos con − / + agrupados por lugar
+  // Pantalla principal estilo comanda: categorías (lugares) arriba y tarjetas de productos abajo
+  function tile(p) {
+    var st = estado(p), nv = nivel(p), id = esc(p.id);
+    var tag = st === 'agotado' ? '<span class="ttag" style="background:var(--red)">AGOTADO</span>' : st === 'poco' ? '<span class="ttag" style="background:var(--orange)">POCO</span>' : '';
+    return '<div class="tile ' + st + '" role="button" tabindex="0" data-action="tap" data-id="' + id + '" aria-label="Consumir ' + esc(p.nombre) + '">' + tag +
+      '<button class="tedit" data-action="edit-prod" data-id="' + id + '" aria-label="Editar ' + esc(p.nombre) + '">' + ICON.edit + '</button>' +
+      '<div class="te">' + esc(emojiDe(p)) + '</div><div class="tn">' + esc(p.nombre) + '</div>' +
+      '<div class="tq">' + cant(p.cantidad) + ' <small>' + esc(p.unidad) + '</small></div>' +
+      '<div class="tbar"><span style="width:' + nv.pct.toFixed(1) + '%;background:' + nv.col + '"></span></div></div>';
+  }
+
   function consumoBody() {
-    var q = ui.q.trim();
+    if (ui.cat !== 'todos' && !lugarById(ui.cat)) ui.cat = 'todos';
+    var cats = [{ id: 'todos', nombre: 'Todos', emoji: '⭐', ps: data.productos }].concat(data.lugares.map(function (l) {
+      return { id: l.id, nombre: l.nombre, emoji: l.emoji, ps: prodsDe(l.id) };
+    }));
+    // La grilla llena por columnas (2 filas con scroll lateral): reordenamos para que se lea de izquierda a derecha
+    var mitad = Math.ceil(cats.length / 2), orden = [];
+    for (var i = 0; i < mitad; i++) { orden.push(cats[i]); if (cats[mitad + i]) orden.push(cats[mitad + i]); }
+    if (cats.length % 2) orden.push({ relleno: true });
+    var catsHtml = '<div class="cats">' + orden.map(function (c) {
+      if (c.relleno) return '<span></span>';
+      var nb = bajos(c.ps).length;
+      return '<button class="cat' + (c.id === ui.cat ? ' on' : '') + '" data-action="cat" data-id="' + esc(c.id) + '">' +
+        (nb ? '<span class="badge">' + nb + '</span>' : '') + '<span class="ce">' + esc(c.emoji) + '</span><span class="cn">' + esc(c.nombre) + '</span></button>';
+    }).join('') + '</div>';
+
+    var q = ui.q.trim(), ps;
     if (q) {
       var nq = norm(q);
-      var res = data.productos.filter(function (p) { return norm(p.nombre).indexOf(nq) >= 0; }).sort(byNombre);
-      if (!res.length) return '<div class="empty"><span class="big">🔎</span>No encontramos “' + esc(q) + '”.</div>';
-      return '<div class="sec">Resultados (' + res.length + ')</div>' + res.map(function (p) { return prodRow(p, { lugar: true }); }).join('');
+      ps = data.productos.filter(function (p) { return norm(p.nombre).indexOf(nq) >= 0; }).sort(byNombre);
+      if (!ps.length) return catsHtml + '<div class="empty"><span class="big">🔎</span>No encontramos “' + esc(q) + '”.</div>';
+    } else {
+      ps = ui.cat === 'todos' ? data.productos.slice().sort(byNombre) : prodsDe(ui.cat);
+      if (!data.productos.length) return catsHtml + '<div class="empty"><span class="big">🧾</span>Todavía no cargaste productos.<br>' +
+        'Tocá <b>＋ Producto</b> abajo para cargar el primero.</div>';
+      if (!ps.length) return catsHtml + '<div class="empty"><span class="big">' + esc(lugarById(ui.cat).emoji) + '</span>No hay productos en este lugar.</div>';
     }
-    if (!data.productos.length) return '<div class="empty"><span class="big">🧾</span>Todavía no cargaste productos.<br>' +
-      'Tocá <b>＋ Producto</b> para cargar el primero y después registrá acá lo que vas consumiendo.</div>';
-    return data.lugares.map(function (l) {
-      var ps = prodsDe(l.id); if (!ps.length) return '';
-      return '<div class="sec"><button class="sec-link" data-action="open-lugar" data-id="' + esc(l.id) + '">' +
-        '<span class="figura sm ' + l.forma + '" style="background:' + l.color + '">' + esc(l.emoji) + '</span>' + esc(l.nombre) + '</button></div>' +
-        ps.map(function (p) { return prodRow(p); }).join('');
-    }).join('');
+    return catsHtml + '<div class="tiles">' + ps.map(tile).join('') + '</div>' +
+      '<p class="nota">Tocá un producto cada vez que lo uses · ✏️ para editar</p>';
   }
 
   var VIEWS = {
     home: function () {
       return '<div class="buscar-fila"><div class="search">' + ICON.search +
         '<input id="buscar" class="input" type="search" placeholder="Buscar producto…" autocomplete="off" enterkeyhint="search" value="' + esc(ui.q) + '"></div>' +
-        '<button class="btn green" data-action="nuevo-prod">＋ Producto</button></div>' +
-        '<div id="home-body">' + consumoBody() + '</div>';
+        '</div>' +
+        '<div id="home-body">' + consumoBody() + '</div>' +
+        '<div class="acciones"><div class="in">' +
+        '<button class="btn blue" data-action="deshacer" id="btn-undo"' + (ui.undo.length ? '' : ' disabled') + '>↶ Deshacer</button>' +
+        '<button class="btn violet" data-action="compra">🛍 Compra</button>' +
+        '<button class="btn green" data-action="nuevo-prod">＋ Producto</button></div></div>';
     },
 
     lugares: function () {
@@ -685,6 +769,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
     var p = prodById(id); if (!p) return;
     if (dir < 0 && p.cantidad <= 0) { toast('Se terminó: ' + p.nombre); return; }
     var antes = estado(p);
+    if (dir < 0) { ui.undo.push({ id: p.id, cantidad: p.cantidad, avisado: p.avisado }); if (ui.undo.length > 30) ui.undo.shift(); }
     p.cantidad = Math.max(0, r3(p.cantidad + dir * paso(p.unidad)));
     var st = estado(p);
     if (st === 'ok') p.avisado = false;
@@ -696,8 +781,18 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
         p.avisado = true; // una sola notificación hasta que se reponga
         notificar(titulo + ': ' + p.nombre, st === 'agotado' ? 'Agregalo a la lista de compras.' : 'Quedan ' + cant(p.cantidad) + ' ' + p.unidad + '.', 'cc-' + p.id);
       }
-    }
+      else if (st === antes) toast(p.nombre + ': quedan ' + cant(p.cantidad) + ' ' + p.unidad, 'info');
+    } else if (dir < 0) toast('−' + cant(paso(p.unidad)) + ' ' + p.nombre + ' · quedan ' + cant(p.cantidad) + ' ' + p.unidad, 'info');
     save(); render();
+  }
+
+  function deshacer() {
+    var u = ui.undo.pop(); if (!u) return;
+    var p = prodById(u.id);
+    if (!p) { deshacer(); return; }
+    p.cantidad = u.cantidad; p.avisado = u.avisado;
+    save(); render();
+    toast('Deshecho: ' + p.nombre + ' vuelve a ' + cant(p.cantidad) + ' ' + p.unidad, 'info');
   }
 
   function registrarTildados() {
@@ -819,6 +914,9 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
     var body =
       '<div class="field"><label for="f-nombre"><span>Nombre</span><span class="req">Obligatorio</span></label>' +
       '<input class="input" id="f-nombre" maxlength="80" placeholder="Ej: Leche" value="' + esc(p ? p.nombre : '') + '"></div>' +
+      '<div class="field"><label for="f-pemoji"><span>Emoji</span><span class="opt">Si lo dejás vacío, se elige solo</span></label>' +
+      '<div class="emoji-auto"><div class="prev" id="f-pemoji-prev"></div>' +
+      '<input class="input" id="f-pemoji" maxlength="8" placeholder="Automático" value="' + esc(p ? p.emoji : '') + '"></div></div>' +
       '<div class="field"><label for="f-lugar"><span>Lugar</span></label><select class="input" id="f-lugar">' + lugarOptions(lid) + '</select></div>' +
       '<div class="field"><label><span>Unidad</span></label><div class="seg" id="f-unidad">' +
       UNIDADES.map(function (x) { return '<button type="button" data-u="' + x + '" class="' + (x === u ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div></div>' +
@@ -853,7 +951,15 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
             uIn.value = tIn.value.trim() === '' ? '' : (!isNaN(pt) && c > 0 ? r2txt(pt / c) : uIn.value);
           }
         }
+        function updEmoji() {
+          var v = $('#f-pemoji', form).value.trim();
+          var l = lugarById($('#f-lugar', form).value);
+          $('#f-pemoji-prev', form).textContent = v || guessEmoji($('#f-nombre', form).value) || (l ? l.emoji : '📦');
+        }
+        updEmoji();
+        form.addEventListener('change', updEmoji);
         form.addEventListener('input', function (e) {
+          updEmoji();
           if (e.target.id === 'f-precio') fuente = 'unidad';
           else if (e.target.id === 'f-ptotal') fuente = 'total';
           sync();
@@ -903,6 +1009,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
         obj.unidad = u;
         obj.cantidad = r3(v.cantidad); obj.minimo = r3(v.minimo); obj.ideal = r3(v.ideal);
         obj.precio = Math.round(precio * 100) / 100;
+        obj.emoji = $('#f-pemoji', form).value.trim().slice(0, 8);
         if (estado(obj) === 'ok') obj.avisado = false;
         if (nuevo) data.productos.push(obj);
         save(); render();
@@ -1072,12 +1179,19 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
       case 'go': go(b.dataset.to === 'home' ? '' : b.dataset.to); break;
       case 'open-lugar': go('lugar/' + encodeURIComponent(id)); break;
       case 'menos': cambiar(id, -1); break;
+      case 'tap':
+        cambiar(id, -1);
+        var t = document.querySelector('.tile[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+        if (t) t.classList.add('flash');
+        break;
+      case 'cat': ui.cat = id; ui.q = ''; var bi = $('#buscar'); if (bi) bi.value = ''; render(); break;
+      case 'deshacer': deshacer(); break;
       case 'mas': cambiar(id, 1); break;
       case 'edit-prod': if (prodById(id)) modalProducto(prodById(id)); break;
-      case 'nuevo-prod': modalProducto(null, b.dataset.lugar); break;
+      case 'nuevo-prod': modalProducto(null, b.dataset.lugar || (parseRoute().v === 'home' && ui.cat !== 'todos' ? ui.cat : undefined)); break;
       case 'nuevo-lugar': modalLugar(null); break;
       case 'edit-lugar': if (lugarById(id)) modalLugar(lugarById(id)); break;
-      case 'compra': modalCompra({ lugarId: b.dataset.lugar }); break;
+      case 'compra': modalCompra({ lugarId: b.dataset.lugar || (ui.cat !== 'todos' ? ui.cat : undefined) }); break;
       case 'compra-prod':
         var p = prodById(id);
         if (p) modalCompra({ productoId: id, cantidad: sugerida(p), total: sugerida(p) * (p.precio || 0) });
@@ -1118,6 +1232,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { var m = $('#modals').lastElementChild; if (m) $('[data-m="close"]', m).click(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tile')) { e.preventDefault(); e.target.click(); }
     if (e.key === 'Enter' && e.target.id === 'casa') $('[data-action="guardar-casa"]').click();
   });
   window.addEventListener('hashchange', render);

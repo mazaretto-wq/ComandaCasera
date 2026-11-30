@@ -292,7 +292,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
 
   /* ===================== Constantes ===================== */
   var LS_KEY = 'comandacasera_v1';
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var UNIDADES = ['unid.', 'paq.', 'kg', 'g', 'L', 'ml'];
   var PASO = { 'unid.': 1, 'paq.': 1, 'kg': 0.5, 'L': 0.5, 'g': 100, 'ml': 100 };
   var COLORES = ['#f7a823', '#2f6fde', '#1f9d55', '#e5484d', '#7b4fd6', '#14b8c4', '#ec4899', '#64748b'];
@@ -808,18 +808,35 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
       '<p class="info-line">Lo que te gusta tener. Se usa para calcular la lista de compras.</p>' +
       '<div class="field"><label for="f-precio"><span>Precio por unidad</span><span class="opt">Opcional</span></label>' +
       '<div class="money"><span>$</span><input class="input" id="f-precio" inputmode="decimal" placeholder="0" value="' + (p && p.precio ? esc(cant(p.precio)) : '') + '"></div></div>' +
-      '<div class="total-line"><span>Valor en stock</span><span id="f-total">$0</span></div>' +
+      '<div class="field"><label for="f-ptotal"><span>Precio total</span><span class="opt">Opcional</span></label>' +
+      '<div class="money"><span>$</span><input class="input" id="f-ptotal" inputmode="decimal" placeholder="0" value="' + (p && p.precio ? esc(cant(Math.round(p.precio * p.cantidad * 100) / 100)) : '') + '"></div></div>' +
+      '<p class="info-line">Si no sabés el precio por unidad, poné lo que pagaste por todo y se calcula solo.</p>' +
       (nuevo ? '' : '<button type="button" class="btn-link" data-del="1">🗑 Borrar producto</button>');
 
     openModal({
       title: nuevo ? 'Nuevo producto' : 'Editar producto',
       body: body,
       onMount: function (form, close) {
-        function upd() {
-          var c = parseNum($('#f-cant', form).value), pr = parseNum($('#f-precio', form).value);
-          $('#f-total', form).textContent = money((isNaN(c) ? 0 : c) * (isNaN(pr) ? 0 : pr));
+        // Precio por unidad y precio total se calculan uno a partir del otro.
+        // "fuente" = el último que escribió el usuario; si cambia la cantidad, se recalcula el otro.
+        var fuente = 'unidad';
+        function r2txt(n) { return cant(Math.round(n * 100) / 100); }
+        function sync() {
+          var c = parseNum($('#f-cant', form).value);
+          var uIn = $('#f-precio', form), tIn = $('#f-ptotal', form);
+          if (fuente === 'unidad') {
+            var pu = parseNum(uIn.value);
+            tIn.value = uIn.value.trim() === '' ? '' : (!isNaN(pu) && c >= 0 ? r2txt(pu * c) : tIn.value);
+          } else {
+            var pt = parseNum(tIn.value);
+            uIn.value = tIn.value.trim() === '' ? '' : (!isNaN(pt) && c > 0 ? r2txt(pt / c) : uIn.value);
+          }
         }
-        form.addEventListener('input', upd); upd();
+        form.addEventListener('input', function (e) {
+          if (e.target.id === 'f-precio') fuente = 'unidad';
+          else if (e.target.id === 'f-ptotal') fuente = 'total';
+          sync();
+        });
         form.addEventListener('click', function (e) {
           var b = e.target.closest('[data-u]');
           if (b) {
@@ -842,7 +859,14 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
         var nombre = $('#f-nombre', form).value.trim();
         var v = { cantidad: parseNum($('#f-cant', form).value), minimo: parseNum($('#f-min', form).value), ideal: parseNum($('#f-ideal', form).value) };
         var precioRaw = $('#f-precio', form).value.trim();
+        var totalRaw = $('#f-ptotal', form).value.trim();
         var precio = precioRaw ? parseNum(precioRaw) : 0;
+        if (!precioRaw && totalRaw) {
+          var pt = parseNum(totalRaw);
+          if (isNaN(pt)) { setInvalid(form, 'f-ptotal', true); toast('Revisá el precio total'); return false; }
+          if (!(v.cantidad > 0)) { setInvalid(form, 'f-ptotal', true); toast('Para calcular el precio por unidad, la cantidad tiene que ser mayor a 0'); return false; }
+          precio = pt / v.cantidad;
+        }
         var ok = true;
         ok = setInvalid(form, 'f-nombre', !nombre) && ok;
         ok = setInvalid(form, 'f-cant', isNaN(v.cantidad)) && ok;

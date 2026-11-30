@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1d3a">
+<meta name="description" content="Stock de las cosas de tu casa: cargá compras, registrá consumos y enterate cuando queda poco.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ComandaCasera">
+<title>ComandaCasera</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --navy:#1f1d3a; --navy2:#2c2a52; --orange:#f7a823; --bg:#eceef3; --card:#fff;
+  --blue:#2f6fde; --green:#1f9d55; --red:#e5484d; --violet:#7b4fd6; --gray:#e3e5eb;
+  --text:#1f1d3a; --muted:#6b7085; --line:#dde0e8;
+  --shadow:0 2px 10px rgba(31,29,58,.08);
+  --navh:62px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px}
+body{min-height:100vh;overscroll-behavior-y:none}
+body.modal-open{overflow:hidden}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation;border:0;color:inherit;background:none;padding:0}
+button:active{transform:scale(.96)}
+h2,h3,p{margin:0}
+[hidden]{display:none!important}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;
+  padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));
+  box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--orange);display:grid;place-items:center;flex:none}
+.logo svg{width:28px;height:28px}
+.top h1{font-size:18px;margin:0;font-weight:700;line-height:1.15}
+.top .sub{font-size:11px;letter-spacing:3px;color:var(--orange);font-weight:600;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+
+main{max-width:640px;margin:0 auto;
+  padding:14px max(14px,env(safe-area-inset-right)) calc(var(--navh) + 28px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+body.con-acciones main{padding-bottom:calc(var(--navh) + 100px + env(safe-area-inset-bottom))}
+
+/* Nav inferior */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;display:grid;grid-template-columns:repeat(5,1fr);
+  padding:6px max(4px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+  box-shadow:0 -4px 16px rgba(31,29,58,.08)}
+.nav button{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:10.5px;color:#8a8fa3;position:relative;font-weight:500}
+.nav button svg{width:24px;height:24px}
+.nav button.active{color:var(--orange);font-weight:600}
+.nbadge{position:absolute;top:1px;left:calc(50% + 5px);background:var(--red);color:#fff;font-size:10px;min-width:18px;
+  height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px;font-weight:600;border:2px solid #fff}
+
+/* Genéricos */
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px}
+.view-title{font-size:18px;font-weight:700;margin:4px 2px 12px;display:flex;align-items:center;gap:8px}
+.sec{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:18px 4px 8px;
+  display:flex;align-items:center;gap:6px}
+.empty{text-align:center;color:var(--muted);padding:34px 16px;background:#fff;border-radius:16px;box-shadow:var(--shadow);line-height:1.6}
+.empty .big{font-size:40px;display:block;margin-bottom:4px}
+.green-t{color:var(--green)} .red-t{color:var(--red)}
+.btn{border-radius:12px;padding:12px 12px;font-weight:600;font-size:14px;color:#fff;display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;min-height:46px;box-shadow:0 2px 6px rgba(31,29,58,.12)}
+.btn.green{background:var(--green)} .btn.violet{background:var(--violet)} .btn.blue{background:var(--blue)}
+.btn.red{background:var(--red)} .btn.orange{background:var(--orange)} .btn.navy{background:var(--navy)}
+.btn.gray{background:var(--gray);color:#4b5060;box-shadow:none}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45}
+.btn-link{color:var(--red);font-weight:600;font-size:14px;padding:12px 4px;margin-top:6px;display:block;width:100%;text-align:center}
+
+/* Buscador */
+.search{position:relative;margin-bottom:12px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#9095a8}
+.search .input{padding-left:40px;box-shadow:var(--shadow);border-color:transparent}
+
+/* Banner */
+.banner{background:var(--orange);color:var(--navy);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;
+  gap:10px;margin-bottom:14px;box-shadow:var(--shadow);font-weight:600;font-size:14px}
+.banner span{flex:1}
+.banner button{background:var(--navy);color:#fff;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13px;white-space:nowrap}
+
+/* Grilla de lugares */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lugar-card{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:14px 6px 10px;display:flex;flex-direction:column;
+  align-items:center;gap:6px;position:relative;min-width:0;min-height:150px}
+.figura{width:56px;height:56px;display:grid;place-items:center;font-size:28px;flex:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.figura.circulo{border-radius:50%} .figura.cuadrado{border-radius:14px}
+.figura.md{width:48px;height:48px;font-size:24px}
+.figura.sm{width:36px;height:36px;font-size:18px}
+.figura.cuadrado.sm{border-radius:10px}
+.etiqueta{background:var(--blue);color:#fff;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:8px;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lugar-card .valor{font-weight:700;font-size:13.5px;color:var(--green);line-height:1.1}
+.lugar-card .cant{font-size:10.5px;color:var(--muted);line-height:1}
+.badge{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:10px;font-weight:600;padding:2px 6px;border-radius:8px}
+.lugar-card.nuevo{border:2px dashed #c3c7d3;background:transparent;box-shadow:none;color:var(--muted);justify-content:center;
+  font-weight:600;font-size:12.5px}
+.lugar-card.nuevo .mas{font-size:30px;line-height:1;color:var(--orange)}
+
+/* Comanda (vista de lugar) */
+.comanda-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;background:var(--navy);color:#fff}
+.ch-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.ch-info small{font-size:11.5px;color:#c9c8de}
+.ch-info .red-t{color:#ff8b8e}
+.ch-val{text-align:right}
+.ch-val small{display:block;font-size:10.5px;color:#c9c8de}
+.ch-val b{font-size:17px;color:#4ade80}
+.comanda-head .btn-edit{background:rgba(255,255,255,.14)}
+
+.prod{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:12px 10px 12px 12px;display:flex;gap:8px;align-items:center;
+  margin-bottom:10px;border-left:5px solid var(--green)}
+.prod.poco{border-left-color:var(--orange)} .prod.agotado{border-left-color:var(--red)}
+.prod-info{flex:1;min-width:0}
+.prod-nombre{font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.prod-meta{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;color:#fff;margin-left:6px;vertical-align:2px;font-weight:600;white-space:nowrap}
+.tag.red{background:var(--red)} .tag.orange{background:var(--orange)}
+.nivel{height:6px;background:#eceef3;border-radius:4px;margin-top:8px;overflow:hidden}
+.nivel span{display:block;height:100%;border-radius:4px;min-width:3px}
+.prod-ctrl{display:flex;align-items:center;gap:6px;flex:none}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:36px;height:36px;border-radius:10px;background:var(--orange);color:#fff;font-size:22px;font-weight:600;
+  line-height:1;display:grid;place-items:center;box-shadow:0 2px 0 #d48c12}
+.stepper .qty{min-width:46px;text-align:center;font-weight:700;font-size:15px;line-height:1.1}
+.stepper .qty small{display:block;font-size:10px;color:var(--muted);font-weight:500}
+.btn-edit{width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.btn-edit svg{width:18px;height:18px}
+
+.acciones{position:fixed;left:0;right:0;z-index:25;bottom:calc(var(--navh) + env(safe-area-inset-bottom));
+  padding:14px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));
+  background:linear-gradient(rgba(236,238,243,0),var(--bg) 35%)}
+.acciones .in{max-width:612px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+/* Compras */
+.total-card{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.total-card small{display:block;color:var(--muted);font-size:12px}
+.total-card .monto{font-size:24px;font-weight:700;color:var(--green);line-height:1.2}
+.ci{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:10px 10px 10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ci.on{opacity:.6}
+.ci.on .ci-info b{text-decoration:line-through}
+.ci-info{flex:1;min-width:0}
+.ci-info b{font-weight:600;display:block;overflow-wrap:anywhere;line-height:1.25}
+.ci-info small{color:var(--muted);font-size:11.5px}
+.ci-precio{font-weight:700;color:var(--green);font-size:14px;text-align:right;white-space:nowrap}
+.ci-precio.sin{color:var(--muted);font-weight:500;font-size:11px}
+.check{position:relative;width:28px;height:28px;flex:none}
+.check input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.check span{position:absolute;inset:0;border:2px solid #c3c7d3;border-radius:8px;pointer-events:none;display:grid;place-items:center;background:#fff}
+.check input:checked + span{background:var(--green);border-color:var(--green)}
+.check input:checked + span::after{content:'';width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.btn-mini{width:36px;height:36px;border-radius:10px;color:#fff;font-weight:700;font-size:16px;display:grid;place-items:center;flex:none}
+.btn-mini.violet{background:var(--violet)}
+.compras-foot{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.nota{font-size:12px;color:var(--muted);text-align:center;line-height:1.4;margin-top:4px}
+
+/* Gastos */
+.mes-nav{display:flex;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:14px;padding:6px;margin-bottom:12px}
+.mes-nav b{font-size:16px}
+.mes-nav button{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:22px;display:grid;place-items:center}
+.mes-nav button:disabled{opacity:.3}
+.resumen{text-align:center;margin-bottom:10px}
+.resumen small{color:var(--muted);font-size:12.5px}
+.resumen .monto{display:block;font-size:30px;font-weight:700;color:var(--green);line-height:1.25}
+.var{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;margin-top:4px}
+.var.up{background:#fdecec;color:var(--red)} .var.down{background:#e6f6ec;color:var(--green)} .var.eq{background:#eef0f4;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.stat{text-align:center}
+.stat b{display:block;font-size:19px;line-height:1.3}
+.stat small{color:var(--muted);font-size:12px}
+.card h3{font-size:14px;font-weight:700;margin-bottom:10px}
+.bar-row{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px}
+.bar-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:12px;background:#eef0f4;border-radius:6px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:6px;min-width:4px}
+.bar-val{font-weight:600;min-width:64px;text-align:right}
+.gasto{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef0f4}
+.gasto:first-of-type{border-top:0}
+.gasto .gi{flex:1;min-width:0}
+.gasto .gi b{font-weight:600;display:block;overflow-wrap:anywhere;font-size:14px}
+.gasto .gi small{color:var(--muted);font-size:11.5px}
+.gasto .gm{font-weight:700;color:var(--green);white-space:nowrap}
+.btn-del{width:34px;height:34px;border-radius:10px;background:#fdecec;color:var(--red);display:grid;place-items:center;flex:none}
+.btn-del svg{width:17px;height:17px}
+
+/* Ajustes */
+.aj{margin-bottom:12px}
+.aj p{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.45}
+.aj .fila{display:flex;gap:8px}
+.aj .fila .input{flex:1}
+.lugar-fila{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eef0f4}
+.lugar-fila:first-of-type{border-top:0}
+.lugar-fila .ln{flex:1;min-width:0}
+.lugar-fila .ln b{display:block;font-weight:600;overflow-wrap:anywhere}
+.lugar-fila .ln small{color:var(--muted);font-size:12px}
+.botones{display:grid;gap:8px}
+.version{text-align:center;color:var(--muted);font-size:11.5px;margin-top:16px}
+
+/* Formularios */
+.input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:inherit;
+  -webkit-appearance:none;appearance:none;min-height:46px}
+select.input{background-image:linear-gradient(45deg,transparent 50%,#6b7085 50%),linear-gradient(135deg,#6b7085 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+.input:focus{outline:none;border-color:var(--blue)}
+.field{margin-bottom:14px}
+.field > label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:600;margin-bottom:6px;color:#3b3f55}
+.req{color:var(--red);font-size:11px;font-weight:600}
+.opt{color:var(--muted);font-size:11px;font-weight:500}
+.hint{font-size:11.5px;color:var(--muted);margin-top:4px}
+.field.invalid .input{border-color:var(--red);background:#fff5f5}
+.field.invalid > label{color:var(--red)}
+.stepper.big{gap:8px}
+.stepper.big button{width:48px;height:48px;font-size:26px;border-radius:12px}
+.stepper.big .input{flex:1;text-align:center;font-weight:700;font-size:18px;min-width:0}
+.money{position:relative}
+.money span{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--muted)}
+.money .input{padding-left:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:8px 13px;border-radius:10px;background:#fff;border:1.5px solid var(--line);font-weight:500;font-size:14px;min-height:40px}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.total-line{background:#e6f6ec;color:var(--green);border-radius:12px;padding:11px 14px;font-weight:700;display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.total-line.navy{background:#ebeaf5;color:var(--navy)}
+.info-line{font-size:12.5px;color:var(--muted);margin:-6px 2px 12px}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:8px}
+.emoji-grid button{font-size:22px;height:40px;border-radius:10px;background:#fff;border:1.5px solid var(--line)}
+.emoji-grid button.on{border-color:var(--orange);background:#fff4df}
+.colores{display:flex;flex-wrap:wrap;gap:10px}
+.colores button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.colores button.on{box-shadow:0 0 0 3px var(--navy)}
+.lugar-prev{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 16px}
+.confirm-txt{line-height:1.5;margin-bottom:12px}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(15,14,30,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:#f6f7fa;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;
+  overflow:hidden;animation:up .28s cubic-bezier(.2,.8,.3,1)}
+.sheet-head{background:var(--navy);color:#fff;padding:14px 14px 14px 18px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:16px;flex:none}
+.sheet-head .x{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:16px}
+.sheet-body{padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;margin:0}
+.sheet-foot{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e6e8ee;flex:none}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* Toast */
+#toast{position:fixed;left:50%;bottom:calc(var(--navh) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;
+  transition:opacity .2s,transform .2s;z-index:300;background:var(--red);color:#fff;padding:11px 16px;border-radius:12px;font-weight:600;
+  font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2);width:max-content;max-width:calc(100% - 32px);pointer-events:none;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.ok{background:var(--green)} #toast.info{background:var(--navy)}
+body.con-acciones #toast{bottom:calc(var(--navh) + 86px + env(safe-area-inset-bottom))}
+body.modal-open #toast{bottom:auto;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-16px)}
+body.modal-open #toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 32 32"><path d="M8 4h16v21l-2 2-2-2-2 2-2-2-2 2-2-2-2 2-2-2z" fill="#fff"/>
+      <circle cx="12" cy="10" r="1.8" fill="#e5484d"/><circle cx="12" cy="15" r="1.8" fill="#1f9d55"/><circle cx="12" cy="20" r="1.8" fill="#2f6fde"/>
+      <path d="M15.5 10h5M15.5 15h5M15.5 20h5" stroke="#c9ccd6" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </div>
+  <div>
+    <h1>ComandaCasera</h1>
+    <div class="sub" id="sub">Casa</div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<nav class="nav" aria-label="Secciones">
+  <button data-action="go" data-to="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="3.75"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="3.75"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Lugares</button>
+  <button data-action="go" data-to="acabar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 11v2"/><path d="M6 10.5v3"/></svg>Por acabar<span class="nbadge" hidden></span></button>
+  <button data-action="go" data-to="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/></svg>Compras<span class="nbadge" hidden></span></button>
+  <button data-action="go" data-to="gastos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18"/><path d="M6 17v-6"/><path d="M11 17V5"/><path d="M16 17v-9"/><path d="M21 17v-3"/></svg>Gastos</button>
+  <button data-action="go" data-to="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg>Ajustes</button>
+</nav>
+
+<div id="modals"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file-restore" accept="application/json,.json" hidden>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===================== Constantes ===================== */
+  var LS_KEY = 'comandacasera_v1';
+  var VERSION = '1.0.0';
+  var UNIDADES = ['unid.', 'paq.', 'kg', 'g', 'L', 'ml'];
+  var PASO = { 'unid.': 1, 'paq.': 1, 'kg': 0.5, 'L': 0.5, 'g': 100, 'ml': 100 };
+  var COLORES = ['#f7a823', '#2f6fde', '#1f9d55', '#e5484d', '#7b4fd6', '#14b8c4', '#ec4899', '#64748b'];
+  var EMOJIS = ['🧊','❄️','🥫','🥤','🧽','🛁','🍎','🥩','🧀','🥛','🍞','🍝','☕','🍷','🍺','🧴','🧻','💊','🐶','🐱','👶','🧺','🌿','📦'];
+  var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var ICON = {
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+  };
+
+  /* ===================== Utilidades ===================== */
+  function $(s, root) { return (root || document).querySelector(s); }
+  function $$(s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  // Escapa TODO texto que viene del usuario antes de meterlo en HTML (evita XSS)
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"'`]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c];
+    });
+  }
+  function r3(n) { return Math.round((+n || 0) * 1000) / 1000; }
+  function money(n) { return '$' + Math.round(+n || 0).toLocaleString('es-AR'); }
+  function cant(n) { return (+n || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 }); }
+  function pl(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
+  // Acepta "1.500", "1500", "0,5", "1.5", "$ 2.000,50"
+  function parseNum(v) {
+    var s = String(v == null ? '' : v).trim().replace(/[$\s]/g, '');
+    if (!s) return NaN;
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    if (!/^\d*\.?\d+$/.test(s)) return NaN;
+    var n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function hoy() { return ymd(new Date()); }
+  function ym(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+  function fechaTxt(f) { var p = f.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function norm(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+
+  /* ===================== Datos ===================== */
+  function defaults() {
+    function L(nombre, emoji, color, forma) { return { id: uid(), nombre: nombre, emoji: emoji, color: color, forma: forma }; }
+    return {
+      version: 1, casa: '',
+      lugares: [
+        L('Heladera', '🧊', '#2f6fde', 'cuadrado'),
+        L('Freezer', '❄️', '#14b8c4', 'circulo'),
+        L('Alacena', '🥫', '#f7a823', 'cuadrado'),
+        L('Bebidas', '🥤', '#e5484d', 'circulo'),
+        L('Limpieza', '🧽', '#1f9d55', 'circulo'),
+        L('Baño', '🛁', '#7b4fd6', 'cuadrado')
+      ],
+      productos: [], compras: [], tildados: []
+    };
+  }
+
+  // Valida y limpia datos (al cargar y al restaurar un respaldo)
+  function sanitize(d) {
+    if (!d || typeof d !== 'object' || !Array.isArray(d.lugares) || !Array.isArray(d.productos)) throw new Error('Formato inválido');
+    function str(s, max) { return String(s == null ? '' : s).slice(0, max || 60); }
+    function num(n) { n = Number(n); return isFinite(n) && n >= 0 ? r3(n) : 0; }
+    function color(c) { return /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : COLORES[0]; }
+    var lugares = d.lugares.filter(function (l) { return l && l.id; }).map(function (l) {
+      return { id: str(l.id, 40), nombre: str(l.nombre).trim() || 'Lugar', emoji: str(l.emoji, 8) || '📦', color: color(l.color), forma: l.forma === 'cuadrado' ? 'cuadrado' : 'circulo' };
+    });
+    if (!lugares.length) throw new Error('Sin lugares');
+    var ids = {}; lugares.forEach(function (l) { ids[l.id] = 1; });
+    var productos = d.productos.filter(function (p) { return p && p.id; }).map(function (p) {
+      return {
+        id: str(p.id, 40), nombre: str(p.nombre, 80).trim() || 'Producto',
+        lugarId: ids[p.lugarId] ? p.lugarId : lugares[0].id,
+        unidad: UNIDADES.indexOf(p.unidad) >= 0 ? p.unidad : 'unid.',
+        cantidad: num(p.cantidad), minimo: num(p.minimo), ideal: num(p.ideal), precio: num(p.precio), avisado: !!p.avisado
+      };
+    });
+    var compras = (Array.isArray(d.compras) ? d.compras : []).filter(function (c) {
+      return c && c.id && /^\d{4}-\d{2}-\d{2}$/.test(c.fecha);
+    }).map(function (c) {
+      return {
+        id: str(c.id, 40), productoId: str(c.productoId, 40), producto: str(c.producto, 80) || 'Producto',
+        lugarId: str(c.lugarId, 40), cantidad: num(c.cantidad), unidad: UNIDADES.indexOf(c.unidad) >= 0 ? c.unidad : 'unid.',
+        total: num(c.total), fecha: c.fecha
+      };
+    });
+    return {
+      version: 1, casa: str(d.casa, 40), lugares: lugares, productos: productos, compras: compras,
+      tildados: (Array.isArray(d.tildados) ? d.tildados : []).filter(function (x) { return typeof x === 'string'; })
+    };
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) return sanitize(JSON.parse(raw));
+    } catch (e) { console.warn('No se pudieron leer los datos', e); }
+    return defaults();
+  }
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+    catch (e) { toast('No se pudo guardar (memoria llena)', 'err'); }
+  }
+
+  var data = load();
+  var ui = { q: '', mes: 0, lastView: null };
+
+  function lugarById(id) { return data.lugares.find(function (l) { return l.id === id; }); }
+  function prodById(id) { return data.productos.find(function (p) { return p.id === id; }); }
+  function byNombre(a, b) { return a.nombre.localeCompare(b.nombre, 'es'); }
+  function prodsDe(lid) { return data.productos.filter(function (p) { return p.lugarId === lid; }).sort(byNombre); }
+  function estado(p) { return p.cantidad <= 0 ? 'agotado' : p.cantidad <= p.minimo ? 'poco' : 'ok'; }
+  function bajos(list) { return list.filter(function (p) { return estado(p) !== 'ok'; }); }
+  function valor(list) { return list.reduce(function (s, p) { return s + p.cantidad * (p.precio || 0); }, 0); }
+  function paso(u) { return PASO[u] || 1; }
+  function sugerida(p) { var s = r3(p.ideal - p.cantidad); return s > 0 ? s : paso(p.unidad); }
+  function nivel(p) {
+    var top = Math.max(p.ideal, p.minimo, paso(p.unidad));
+    var pct = Math.max(0, Math.min(100, p.cantidad / top * 100));
+    var col = 'var(--green)';
+    if (estado(p) !== 'ok') col = 'var(--red)';
+    else if (p.cantidad <= p.minimo + (top - p.minimo) / 2) col = 'var(--orange)';
+    return { pct: pct, col: col };
+  }
+
+  /* ===================== Toast y notificaciones ===================== */
+  var toastTimer;
+  function toast(msg, tipo) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.className = (tipo === 'ok' ? 'ok' : tipo === 'info' ? 'info' : '') + ' show';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2800);
+  }
+
+  function notificar(titulo, cuerpo, tag) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var opts = { body: cuerpo, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: tag || 'comandacasera' };
+    var fallback = function () { try { new Notification(titulo, opts); } catch (e) {} };
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (reg) reg.showNotification(titulo, opts).catch(fallback); else fallback();
+      }).catch(fallback);
+    } else fallback();
+  }
+
+  /* ===================== Navegación ===================== */
+  function parseRoute() {
+    var parts = location.hash.replace(/^#\/?/, '').split('/');
+    var v = parts[0], id = decodeURIComponent(parts[1] || '');
+    if (v === 'lugar' && lugarById(id)) return { v: 'lugar', id: id };
+    if (['acabar', 'compras', 'gastos', 'ajustes'].indexOf(v) >= 0) return { v: v };
+    return { v: 'home' };
+  }
+  function go(path) {
+    var h = '#/' + path;
+    if (location.hash === h || (!path && !location.hash)) render(); else location.hash = h;
+  }
+
+  function render() {
+    var r = parseRoute();
+    var key = r.v + (r.id || '');
+    var changed = key !== ui.lastView;
+    ui.lastView = key;
+
+    $('#sub').textContent = data.casa ? 'Casa · ' + data.casa : 'Casa';
+    var navKey = r.v === 'lugar' ? 'home' : r.v;
+    $$('.nav button').forEach(function (b) { b.classList.toggle('active', b.dataset.to === navKey); });
+    var nb = bajos(data.productos).length;
+    $$('.nbadge').forEach(function (b) { b.textContent = nb > 99 ? '99+' : nb; b.hidden = !nb; });
+    document.body.classList.toggle('con-acciones', r.v === 'lugar');
+
+    // En inicio, si sólo cambian los datos, refrescamos el cuerpo para no perder el foco del buscador
+    if (r.v === 'home' && !changed && $('#home-body')) { $('#home-body').innerHTML = homeBody(); return; }
+    $('#app').innerHTML = VIEWS[r.v](r);
+    if (changed) window.scrollTo(0, 0);
+  }
+
+  /* ===================== Vistas ===================== */
+  function prodRow(p, opt) {
+    opt = opt || {};
+    var st = estado(p), nv = nivel(p), l = lugarById(p.lugarId), id = esc(p.id);
+    var tag = st === 'agotado' ? '<span class="tag red">Se terminó</span>' : st === 'poco' ? '<span class="tag orange">Queda poco</span>' : '';
+    var meta = [];
+    if (opt.lugar && l) meta.push(esc(l.emoji + ' ' + l.nombre));
+    meta.push('Mín. ' + cant(p.minimo) + ' ' + esc(p.unidad));
+    if (p.precio) meta.push(money(p.precio) + '/' + esc(p.unidad));
+    return '<div class="prod ' + st + '">' +
+      '<div class="prod-info"><div class="prod-nombre">' + esc(p.nombre) + tag + '</div>' +
+      '<div class="prod-meta">' + meta.join(' · ') + '</div>' +
+      '<div class="nivel"><span style="width:' + nv.pct.toFixed(1) + '%;background:' + nv.col + '"></span></div></div>' +
+      '<div class="prod-ctrl"><div class="stepper">' +
+      '<button data-action="menos" data-id="' + id + '" aria-label="Consumir uno">−</button>' +
+      '<div class="qty">' + cant(p.cantidad) + '<small>' + esc(p.unidad) + '</small></div>' +
+      '<button data-action="mas" data-id="' + id + '" aria-label="Sumar uno">+</button></div>' +
+      '<button class="btn-edit" data-action="edit-prod" data-id="' + id + '" aria-label="Editar">' + ICON.edit + '</button></div></div>';
+  }
+
+  function lugarCard(l) {
+    var ps = prodsDe(l.id), nb = bajos(ps).length;
+    return '<button class="lugar-card" data-action="open-lugar" data-id="' + esc(l.id) + '">' +
+      (nb ? '<span class="badge">' + nb + ' poco</span>' : '') +
+      '<div class="figura ' + l.forma + '" style="background:' + l.color + '">' + esc(l.emoji) + '</div>' +
+      '<div class="etiqueta">' + esc(l.nombre) + '</div>' +
+      '<div class="valor">' + money(valor(ps)) + '</div>' +
+      '<div class="cant">' + pl(ps.length, 'producto', 'productos') + '</div></button>';
+  }
+
+  function homeBody() {
+    var q = ui.q.trim();
+    if (q) {
+      var nq = norm(q);
+      var res = data.productos.filter(function (p) { return norm(p.nombre).indexOf(nq) >= 0; }).sort(byNombre);
+      if (!res.length) return '<div class="empty"><span class="big">🔎</span>No encontramos “' + esc(q) + '”.</div>';
+      return '<div class="sec">Resultados (' + res.length + ')</div>' + res.map(function (p) { return prodRow(p, { lugar: true }); }).join('');
+    }
+    var nb = bajos(data.productos).length;
+    var banner = nb ? '<div class="banner"><span>⚠️ ' + (nb === 1 ? '1 producto se está acabando' : nb + ' productos se están acabando') + '</span>' +
+      '<button data-action="go" data-to="acabar">Ver lista</button></div>' : '';
+    return banner + '<div class="grid">' + data.lugares.map(lugarCard).join('') +
+      '<button class="lugar-card nuevo" data-action="nuevo-lugar"><span class="mas">+</span>Nuevo lugar</button></div>';
+  }
+
+  var VIEWS = {
+    home: function () {
+      return '<div class="search">' + ICON.search +
+        '<input id="buscar" class="input" type="search" placeholder="Buscar producto…" autocomplete="off" enterkeyhint="search" value="' + esc(ui.q) + '"></div>' +
+        '<div id="home-body">' + homeBody() + '</div>';
+    },
+
+    lugar: function (r) {
+      var l = lugarById(r.id), ps = prodsDe(l.id), nb = bajos(ps).length, lid = esc(l.id);
+      return '<div class="card comanda-head">' +
+        '<div class="figura md ' + l.forma + '" style="background:' + l.color + '">' + esc(l.emoji) + '</div>' +
+        '<div class="ch-info"><div class="etiqueta">' + esc(l.nombre) + '</div><small>' + pl(ps.length, 'producto', 'productos') +
+        (nb ? ' · <b class="red-t">' + nb + ' poco</b>' : '') + '</small></div>' +
+        '<div class="ch-val"><small>Valor en stock</small><b>' + money(valor(ps)) + '</b></div>' +
+        '<button class="btn-edit" data-action="edit-lugar" data-id="' + lid + '" aria-label="Editar lugar">' + ICON.edit + '</button></div>' +
+        (ps.length ? ps.map(function (p) { return prodRow(p); }).join('')
+          : '<div class="empty"><span class="big">' + esc(l.emoji) + '</span>Todavía no hay productos acá.<br>Tocá <b>Agregar</b> para cargar el primero.</div>') +
+        '<div class="acciones"><div class="in">' +
+        '<button class="btn green" data-action="nuevo-prod" data-lugar="' + lid + '">＋ Agregar</button>' +
+        '<button class="btn violet" data-action="compra" data-lugar="' + lid + '">🛍 Compra</button>' +
+        '<button class="btn blue" data-action="go" data-to="home">← Volver</button></div></div>';
+    },
+
+    acabar: function () {
+      var lista = bajos(data.productos).sort(byNombre);
+      var html = '<h2 class="view-title">🔋 Por acabar</h2>';
+      if (!lista.length) return html + '<div class="empty"><span class="big">🎉</span>¡Todo en orden!<br>No hay nada por acabarse.</div>';
+      var ago = lista.filter(function (p) { return estado(p) === 'agotado'; });
+      var poco = lista.filter(function (p) { return estado(p) === 'poco'; });
+      if (ago.length) html += '<div class="sec red-t">⛔ Se terminaron (' + ago.length + ')</div>' + ago.map(function (p) { return prodRow(p, { lugar: true }); }).join('');
+      if (poco.length) html += '<div class="sec" style="color:#c97f00">⚠️ Queda poco (' + poco.length + ')</div>' + poco.map(function (p) { return prodRow(p, { lugar: true }); }).join('');
+      return html + '<div class="compras-foot"><button class="btn orange full" data-action="go" data-to="compras">🛒 Ver lista de compras</button></div>';
+    },
+
+    compras: function () {
+      var lista = bajos(data.productos);
+      var ids = lista.map(function (p) { return p.id; });
+      data.tildados = data.tildados.filter(function (id) { return ids.indexOf(id) >= 0; });
+      var html = '<h2 class="view-title">🛒 Lista de compras</h2>';
+      if (!lista.length) return html + '<div class="empty"><span class="big">🧺</span>No hace falta comprar nada.<br>Cuando algo llegue al mínimo, aparece acá.</div>';
+      var est = lista.reduce(function (s, p) { return s + sugerida(p) * (p.precio || 0); }, 0);
+      var sinPrecio = lista.filter(function (p) { return !p.precio; }).length;
+      html += '<div class="card total-card"><div><small>Total estimado</small><div class="monto">' + money(est) + '</div>' +
+        '<small>' + pl(lista.length, 'producto', 'productos') + (sinPrecio ? ' · ' + sinPrecio + ' sin precio' : '') + '</small></div>' +
+        '<div style="font-size:34px">🧾</div></div>';
+      data.lugares.forEach(function (l) {
+        var ps = lista.filter(function (p) { return p.lugarId === l.id; }).sort(byNombre);
+        if (!ps.length) return;
+        html += '<div class="sec"><span class="figura sm ' + l.forma + '" style="background:' + l.color + '">' + esc(l.emoji) + '</span>' + esc(l.nombre) + '</div>';
+        ps.forEach(function (p) {
+          var on = data.tildados.indexOf(p.id) >= 0, s = sugerida(p), id = esc(p.id);
+          html += '<div class="ci' + (on ? ' on' : '') + '">' +
+            '<label class="check"><input type="checkbox" data-tildar="' + id + '"' + (on ? ' checked' : '') + ' aria-label="Tildar ' + esc(p.nombre) + '"><span></span></label>' +
+            '<div class="ci-info"><b>' + esc(p.nombre) + '</b><small>Comprar ' + cant(s) + ' ' + esc(p.unidad) + ' · hay ' + cant(p.cantidad) + '</small></div>' +
+            (p.precio ? '<div class="ci-precio">' + money(s * p.precio) + '</div>' : '<div class="ci-precio sin">sin precio</div>') +
+            '<button class="btn-mini violet" data-action="compra-prod" data-id="' + id + '" aria-label="Cargar compra con precio real">$</button></div>';
+        });
+      });
+      var n = data.tildados.length;
+      html += '<div class="compras-foot">' +
+        '<button class="btn green full" data-action="registrar-tildados"' + (n ? '' : ' disabled') + '>✔ Registrar tildados como comprados' + (n ? ' (' + n + ')' : '') + '</button>' +
+        '<button class="btn violet full" data-action="compra">🛍 Cargar compra con precio real</button>' +
+        '<p class="nota">“Registrar tildados” suma al stock la cantidad sugerida con el último precio conocido. ' +
+        'Para poner lo que pagaste de verdad, tocá el botón <b>$</b> de cada producto.</p></div>';
+      return html;
+    },
+
+    gastos: function () {
+      var base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + ui.mes);
+      var prev = new Date(base); prev.setMonth(prev.getMonth() - 1);
+      var key = ym(base), pkey = ym(prev);
+      var delMes = data.compras.filter(function (c) { return c.fecha.slice(0, 7) === key; })
+        .sort(function (a, b) { return b.fecha.localeCompare(a.fecha); });
+      var sum = function (arr) { return arr.reduce(function (s, c) { return s + c.total; }, 0); };
+      var total = sum(delMes);
+      var totalPrev = sum(data.compras.filter(function (c) { return c.fecha.slice(0, 7) === pkey; }));
+      var varHtml;
+      if (totalPrev > 0) {
+        var pct = Math.round((total - totalPrev) / totalPrev * 100);
+        var cls = pct > 0 ? 'up' : pct < 0 ? 'down' : 'eq';
+        varHtml = '<span class="var ' + cls + '">' + (pct > 0 ? '▲ ' : pct < 0 ? '▼ ' : '= ') + Math.abs(pct) + '% vs. ' + MESES[prev.getMonth()].toLowerCase() + '</span>';
+      } else varHtml = '<span class="var eq">Sin gastos en ' + MESES[prev.getMonth()].toLowerCase() + '</span>';
+
+      var porLugar = {};
+      delMes.forEach(function (c) { porLugar[c.lugarId] = (porLugar[c.lugarId] || 0) + c.total; });
+      var filas = Object.keys(porLugar).map(function (k) { return [k, porLugar[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+      var max = filas.length ? Math.max(filas[0][1], 1) : 1;
+      var bars = filas.length ? filas.map(function (f) {
+        var l = lugarById(f[0]);
+        return '<div class="bar-row"><div class="bar-lbl">' + (l ? esc(l.emoji + ' ' + l.nombre) : 'Otro') + '</div>' +
+          '<div class="bar"><span style="width:' + (f[1] / max * 100).toFixed(1) + '%;background:' + (l ? l.color : '#9aa0ab') + '"></span></div>' +
+          '<div class="bar-val">' + money(f[1]) + '</div></div>';
+      }).join('') : '<p class="nota" style="margin:0">Sin compras este mes.</p>';
+
+      var detalle = delMes.length ? delMes.map(function (c) {
+        var l = lugarById(c.lugarId);
+        return '<div class="gasto"><div class="gi"><b>' + esc(c.producto) + '</b><small>' + fechaTxt(c.fecha) + ' · ' + cant(c.cantidad) + ' ' + esc(c.unidad) +
+          (l ? ' · ' + esc(l.nombre) : '') + '</small></div><div class="gm">' + money(c.total) + '</div>' +
+          '<button class="btn-del" data-action="borrar-compra" data-id="' + esc(c.id) + '" aria-label="Borrar compra">' + ICON.trash + '</button></div>';
+      }).join('') : '<p class="nota" style="margin:0">Todavía no cargaste compras en este mes.</p>';
+
+      return '<div class="mes-nav"><button data-action="mes" data-d="-1" aria-label="Mes anterior">‹</button>' +
+        '<b>' + MESES[base.getMonth()] + ' ' + base.getFullYear() + '</b>' +
+        '<button data-action="mes" data-d="1" aria-label="Mes siguiente"' + (ui.mes >= 0 ? ' disabled' : '') + '>›</button></div>' +
+        '<div class="card resumen"><small>Gastado en el mes</small><span class="monto">' + money(total) + '</span>' + varHtml + '</div>' +
+        '<div class="stats"><div class="card stat"><b>' + delMes.length + '</b><small>' + (delMes.length === 1 ? 'compra' : 'compras') + '</small></div>' +
+        '<div class="card stat"><b class="green-t">' + money(valor(data.productos)) + '</b><small>valor del stock hoy</small></div></div>' +
+        '<div class="card" style="margin-bottom:10px"><h3>Gasto por lugar</h3>' + bars + '</div>' +
+        '<div class="card"><h3>Detalle de compras</h3>' + detalle + '</div>';
+    },
+
+    ajustes: function () {
+      var ne = notifEstado();
+      var lugares = data.lugares.map(function (l) {
+        return '<div class="lugar-fila"><div class="figura sm ' + l.forma + '" style="background:' + l.color + '">' + esc(l.emoji) + '</div>' +
+          '<div class="ln"><b>' + esc(l.nombre) + '</b><small>' + pl(prodsDe(l.id).length, 'producto', 'productos') + '</small></div>' +
+          '<button class="btn-edit" data-action="edit-lugar" data-id="' + esc(l.id) + '" aria-label="Editar ' + esc(l.nombre) + '">' + ICON.edit + '</button></div>';
+      }).join('');
+      return '<h2 class="view-title">⚙️ Ajustes</h2>' +
+        '<div class="card aj"><h3>🏠 Nombre de la casa</h3><div class="fila">' +
+        '<input class="input" id="casa" maxlength="40" placeholder="Ej: Depto Palermo" value="' + esc(data.casa) + '">' +
+        '<button class="btn blue" data-action="guardar-casa">Guardar</button></div></div>' +
+        '<div class="card aj"><h3>📍 Lugares</h3>' + lugares +
+        '<button class="btn orange full" style="margin-top:10px" data-action="nuevo-lugar">＋ Nuevo lugar</button></div>' +
+        '<div class="card aj"><h3>🔔 Notificaciones</h3><p>Te avisa cuando algo llega al mínimo. Estado: <b>' + esc(ne.txt) + '</b></p>' +
+        (ne.puede ? '<button class="btn navy full" data-action="notif">Activar notificaciones</button>' : '') + '</div>' +
+        '<div class="card aj"><h3>💾 Respaldo</h3><p>Los datos se guardan sólo en este celular. Descargá un respaldo de vez en cuando para no perderlos.</p>' +
+        '<div class="botones"><button class="btn green full" data-action="backup">⬇ Descargar respaldo</button>' +
+        '<button class="btn blue full" data-action="restore">⬆ Restaurar respaldo</button></div></div>' +
+        '<div class="card aj"><h3>🗑 Zona peligrosa</h3><p>Borra todos los productos, lugares y gastos. No se puede deshacer.</p>' +
+        '<button class="btn red full" data-action="reset">Borrar todo</button></div>' +
+        '<p class="version">ComandaCasera v' + VERSION + ' · ' + pl(data.productos.length, 'producto', 'productos') + ' · ' + pl(data.compras.length, 'compra', 'compras') + '</p>';
+    }
+  };
+
+  function notifEstado() {
+    if (!('Notification' in window)) return { txt: 'no disponible en este navegador (en iPhone, primero instalá la app en la pantalla de inicio)', puede: false };
+    if (Notification.permission === 'granted') return { txt: 'activadas ✅', puede: false };
+    if (Notification.permission === 'denied') return { txt: 'bloqueadas (habilitalas desde la configuración del celular)', puede: false };
+    return { txt: 'desactivadas', puede: true };
+  }
+
+  /* ===================== Acciones ===================== */
+  function cambiar(id, dir) {
+    var p = prodById(id); if (!p) return;
+    if (dir < 0 && p.cantidad <= 0) { toast('Se terminó: ' + p.nombre); return; }
+    var antes = estado(p);
+    p.cantidad = Math.max(0, r3(p.cantidad + dir * paso(p.unidad)));
+    var st = estado(p);
+    if (st === 'ok') p.avisado = false;
+    if (dir < 0 && st !== 'ok') {
+      var titulo = st === 'agotado' ? 'Se terminó' : 'Queda poco';
+      var avisar = !p.avisado;
+      if (st !== antes || avisar) toast(titulo + ': ' + p.nombre);
+      if (avisar) {
+        p.avisado = true; // una sola notificación hasta que se reponga
+        notificar(titulo + ': ' + p.nombre, st === 'agotado' ? 'Agregalo a la lista de compras.' : 'Quedan ' + cant(p.cantidad) + ' ' + p.unidad + '.', 'cc-' + p.id);
+      }
+    }
+    save(); render();
+  }
+
+  function registrarTildados() {
+    var ps = data.tildados.map(prodById).filter(Boolean);
+    if (!ps.length) { toast('Tildá al menos un producto'); return; }
+    var f = hoy();
+    ps.forEach(function (p) {
+      var q = sugerida(p);
+      data.compras.push({ id: uid(), productoId: p.id, producto: p.nombre, lugarId: p.lugarId, cantidad: q, unidad: p.unidad,
+        total: Math.round(q * (p.precio || 0) * 100) / 100, fecha: f });
+      p.cantidad = r3(p.cantidad + q);
+      if (estado(p) === 'ok') p.avisado = false;
+    });
+    data.tildados = [];
+    save(); render();
+    toast(ps.length === 1 ? '1 compra registrada' : ps.length + ' compras registradas', 'ok');
+  }
+
+  function activarNotif() {
+    if (!('Notification' in window)) { toast('Tu navegador no permite notificaciones'); return; }
+    var p = Notification.requestPermission(function () {});
+    Promise.resolve(p).then(function () {
+      if (Notification.permission === 'granted') {
+        toast('¡Notificaciones activadas!', 'ok');
+        notificar('ComandaCasera', 'Listo, te vamos a avisar cuando quede poco de algo.', 'cc-test');
+      } else toast('No se dio el permiso');
+      render();
+    });
+  }
+
+  function backup() {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'comandacasera-respaldo-' + hoy() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    toast('Respaldo descargado', 'ok');
+  }
+
+  function restaurar(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var nuevo;
+      try { nuevo = sanitize(JSON.parse(reader.result)); }
+      catch (e) { toast('Ese archivo no es un respaldo válido'); return; }
+      confirmar('Restaurar respaldo', 'Se va a reemplazar todo lo que tenés ahora por el respaldo (' +
+        pl(nuevo.lugares.length, 'lugar', 'lugares') + ', ' + pl(nuevo.productos.length, 'producto', 'productos') + ', ' +
+        pl(nuevo.compras.length, 'compra', 'compras') + '). ¿Seguimos?', 'Restaurar', function () {
+          data = nuevo; save(); go(''); toast('Respaldo restaurado', 'ok');
+        }, 'blue');
+    };
+    reader.onerror = function () { toast('No se pudo leer el archivo'); };
+    reader.readAsText(file);
+  }
+
+  /* ===================== Modales ===================== */
+  function openModal(o) {
+    var ov = document.createElement('div');
+    ov.className = 'overlay';
+    ov.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '">' +
+      '<div class="sheet-head"><span>' + esc(o.title) + '</span><button type="button" class="x" data-m="close" aria-label="Cerrar">✕</button></div>' +
+      '<form class="sheet-body" novalidate autocomplete="off">' + o.body + '</form>' +
+      '<div class="sheet-foot"><button type="button" class="btn gray" data-m="close">Cancelar</button>' +
+      '<button type="button" class="btn ' + (o.saveClass || 'blue') + '" data-m="save">' + esc(o.saveLabel || 'Guardar') + '</button></div></div>';
+    $('#modals').appendChild(ov);
+    document.body.classList.add('modal-open');
+    var form = $('form', ov);
+    function close() {
+      ov.remove();
+      if (!$('#modals').children.length) document.body.classList.remove('modal-open');
+    }
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov) { close(); return; }
+      var t = e.target.closest('[data-m]'); if (!t) return;
+      var m = t.dataset.m;
+      if (m === 'close') close();
+      else if (m === 'save') { if (o.onSave && o.onSave(form, close) === false) return; close(); }
+      else if (m === 'step') stepInput(form, t);
+    });
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    if (o.onMount) o.onMount(form, close);
+    return { form: form, close: close };
+  }
+
+  function confirmar(titulo, texto, okLabel, onOk, clase) {
+    openModal({ title: titulo, body: '<p class="confirm-txt">' + esc(texto) + '</p>', saveLabel: okLabel, saveClass: clase || 'red',
+      onSave: function () { onOk(); } });
+  }
+
+  function stepInput(form, t) {
+    var inp = $('#' + t.dataset.for, form);
+    var v = parseNum(inp.value); if (isNaN(v)) v = 0;
+    var st = +inp.dataset.paso || 1;
+    v = Math.max(0, r3(v + st * (+t.dataset.dir)));
+    inp.value = cant(v);
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function fStepper(id, label, val, pasoV, extra) {
+    return '<div class="field"><label for="' + id + '"><span>' + label + '</span>' + (extra || '') + '</label>' +
+      '<div class="stepper big"><button type="button" data-m="step" data-for="' + id + '" data-dir="-1" aria-label="Restar">−</button>' +
+      '<input class="input" id="' + id + '" inputmode="decimal" data-paso="' + pasoV + '" value="' + esc(val) + '">' +
+      '<button type="button" data-m="step" data-for="' + id + '" data-dir="1" aria-label="Sumar">+</button></div></div>';
+  }
+  function setInvalid(form, id, bad) { $('#' + id, form).closest('.field').classList.toggle('invalid', !!bad); return !bad; }
+  function lugarOptions(sel) {
+    return data.lugares.map(function (l) {
+      return '<option value="' + esc(l.id) + '"' + (l.id === sel ? ' selected' : '') + '>' + esc(l.emoji + ' ' + l.nombre) + '</option>';
+    }).join('');
+  }
+
+  /* --- Producto --- */
+  function modalProducto(p, lugarId) {
+    var nuevo = !p;
+    var lid = p ? p.lugarId : (lugarById(lugarId) ? lugarId : data.lugares[0].id);
+    var u = p ? p.unidad : 'unid.';
+    var uSpan = function () { return ' (<span class="u">' + esc(u) + '</span>)'; };
+    var body =
+      '<div class="field"><label for="f-nombre"><span>Nombre</span><span class="req">Obligatorio</span></label>' +
+      '<input class="input" id="f-nombre" maxlength="80" placeholder="Ej: Leche" value="' + esc(p ? p.nombre : '') + '"></div>' +
+      '<div class="field"><label for="f-lugar"><span>Lugar</span></label><select class="input" id="f-lugar">' + lugarOptions(lid) + '</select></div>' +
+      '<div class="field"><label><span>Unidad</span></label><div class="seg" id="f-unidad">' +
+      UNIDADES.map(function (x) { return '<button type="button" data-u="' + x + '" class="' + (x === u ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div></div>' +
+      fStepper('f-cant', 'Cantidad actual' + uSpan(), cant(p ? p.cantidad : 1), paso(u)) +
+      fStepper('f-min', 'Avisar cuando quede' + uSpan(), cant(p ? p.minimo : 1), paso(u)) +
+      '<p class="info-line">Te avisa cuando llegue a esta cantidad o menos.</p>' +
+      fStepper('f-ideal', 'Cantidad ideal' + uSpan(), cant(p ? p.ideal : 3), paso(u)) +
+      '<p class="info-line">Lo que te gusta tener. Se usa para calcular la lista de compras.</p>' +
+      '<div class="field"><label for="f-precio"><span>Precio por unidad</span><span class="opt">Opcional</span></label>' +
+      '<div class="money"><span>$</span><input class="input" id="f-precio" inputmode="decimal" placeholder="0" value="' + (p && p.precio ? esc(cant(p.precio)) : '') + '"></div></div>' +
+      '<div class="total-line"><span>Valor en stock</span><span id="f-total">$0</span></div>' +
+      (nuevo ? '' : '<button type="button" class="btn-link" data-del="1">🗑 Borrar producto</button>');
+
+    openModal({
+      title: nuevo ? 'Nuevo producto' : 'Editar producto',
+      body: body,
+      onMount: function (form, close) {
+        function upd() {
+          var c = parseNum($('#f-cant', form).value), pr = parseNum($('#f-precio', form).value);
+          $('#f-total', form).textContent = money((isNaN(c) ? 0 : c) * (isNaN(pr) ? 0 : pr));
+        }
+        form.addEventListener('input', upd); upd();
+        form.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-u]');
+          if (b) {
+            u = b.dataset.u;
+            $$('#f-unidad button', form).forEach(function (x) { x.classList.toggle('on', x === b); });
+            $$('[data-paso]', form).forEach(function (i) { i.dataset.paso = paso(u); });
+            $$('.u', form).forEach(function (s) { s.textContent = u; });
+          }
+          if (e.target.closest('[data-del]')) {
+            confirmar('Borrar producto', '¿Borrar “' + p.nombre + '”? Las compras que ya cargaste quedan en Gastos.', 'Borrar', function () {
+              data.productos = data.productos.filter(function (x) { return x !== p; });
+              data.tildados = data.tildados.filter(function (x) { return x !== p.id; });
+              close(); save(); render(); toast('Producto borrado', 'ok');
+            });
+          }
+        });
+        if (nuevo) setTimeout(function () { $('#f-nombre', form).focus(); }, 300);
+      },
+      onSave: function (form) {
+        var nombre = $('#f-nombre', form).value.trim();
+        var v = { cantidad: parseNum($('#f-cant', form).value), minimo: parseNum($('#f-min', form).value), ideal: parseNum($('#f-ideal', form).value) };
+        var precioRaw = $('#f-precio', form).value.trim();
+        var precio = precioRaw ? parseNum(precioRaw) : 0;
+        var ok = true;
+        ok = setInvalid(form, 'f-nombre', !nombre) && ok;
+        ok = setInvalid(form, 'f-cant', isNaN(v.cantidad)) && ok;
+        ok = setInvalid(form, 'f-min', isNaN(v.minimo)) && ok;
+        ok = setInvalid(form, 'f-ideal', isNaN(v.ideal)) && ok;
+        ok = setInvalid(form, 'f-precio', isNaN(precio)) && ok;
+        if (!ok) { toast('Revisá los campos marcados en rojo'); return false; }
+        if (v.ideal < v.minimo) { setInvalid(form, 'f-ideal', true); toast('La cantidad ideal no puede ser menor al mínimo'); return false; }
+        var lugarSel = $('#f-lugar', form).value;
+        var obj = p || { id: uid(), avisado: false };
+        obj.nombre = nombre.slice(0, 80);
+        obj.lugarId = lugarById(lugarSel) ? lugarSel : data.lugares[0].id;
+        obj.unidad = u;
+        obj.cantidad = r3(v.cantidad); obj.minimo = r3(v.minimo); obj.ideal = r3(v.ideal);
+        obj.precio = Math.round(precio * 100) / 100;
+        if (estado(obj) === 'ok') obj.avisado = false;
+        if (nuevo) data.productos.push(obj);
+        save(); render();
+        toast(nuevo ? 'Producto agregado' : 'Cambios guardados', 'ok');
+      }
+    });
+  }
+
+  /* --- Lugar --- */
+  function modalLugar(l) {
+    var nuevo = !l;
+    var st = { emoji: l ? l.emoji : '📦', color: l ? l.color : COLORES[(data.lugares.length) % COLORES.length], forma: l ? l.forma : 'circulo' };
+    var body =
+      '<div class="lugar-prev"><div class="figura" id="lp-fig"></div><div class="etiqueta" id="lp-name"></div></div>' +
+      '<div class="field"><label for="f-lnombre"><span>Nombre</span><span class="req">Obligatorio</span></label>' +
+      '<input class="input" id="f-lnombre" maxlength="30" placeholder="Ej: Despensa" value="' + esc(l ? l.nombre : '') + '"></div>' +
+      '<div class="field"><label><span>Emoji</span></label><div class="emoji-grid">' +
+      EMOJIS.map(function (e) { return '<button type="button" data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>' +
+      '<input class="input" id="f-emoji" maxlength="8" placeholder="…o escribí otro emoji" value=""></div>' +
+      '<div class="field"><label><span>Color</span></label><div class="colores">' +
+      COLORES.map(function (c) { return '<button type="button" data-c="' + c + '" style="background:' + c + '" aria-label="Color ' + c + '"></button>'; }).join('') + '</div></div>' +
+      '<div class="field"><label><span>Forma</span></label><div class="seg">' +
+      '<button type="button" data-forma="circulo">● Círculo</button><button type="button" data-forma="cuadrado">■ Cuadrado</button></div></div>' +
+      (nuevo ? '' : '<button type="button" class="btn-link" data-del="1">🗑 Borrar lugar</button>');
+
+    openModal({
+      title: nuevo ? 'Nuevo lugar' : 'Editar lugar',
+      body: body,
+      onMount: function (form, close) {
+        function upd() {
+          var fig = $('#lp-fig', form);
+          fig.className = 'figura ' + st.forma; fig.style.background = st.color; fig.textContent = st.emoji;
+          $('#lp-name', form).textContent = $('#f-lnombre', form).value.trim() || 'Nombre';
+          $$('[data-e]', form).forEach(function (b) { b.classList.toggle('on', b.dataset.e === st.emoji); });
+          $$('[data-c]', form).forEach(function (b) { b.classList.toggle('on', b.dataset.c === st.color); });
+          $$('[data-forma]', form).forEach(function (b) { b.classList.toggle('on', b.dataset.forma === st.forma); });
+        }
+        if (EMOJIS.indexOf(st.emoji) < 0) $('#f-emoji', form).value = st.emoji;
+        upd();
+        form.addEventListener('input', function (e) {
+          if (e.target.id === 'f-emoji') { var v = e.target.value.trim(); if (v) st.emoji = v; }
+          upd();
+        });
+        form.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-e],[data-c],[data-forma]');
+          if (b) {
+            if (b.dataset.e) { st.emoji = b.dataset.e; $('#f-emoji', form).value = ''; }
+            if (b.dataset.c) st.color = b.dataset.c;
+            if (b.dataset.forma) st.forma = b.dataset.forma;
+            upd();
+          }
+          if (e.target.closest('[data-del]')) borrarLugar(l, close);
+        });
+      },
+      onSave: function (form) {
+        var nombre = $('#f-lnombre', form).value.trim();
+        if (!setInvalid(form, 'f-lnombre', !nombre)) { toast('Poné un nombre para el lugar'); return false; }
+        var obj = l || { id: uid() };
+        obj.nombre = nombre.slice(0, 30); obj.emoji = st.emoji.slice(0, 8); obj.color = st.color; obj.forma = st.forma;
+        if (nuevo) data.lugares.push(obj);
+        save(); render();
+        toast(nuevo ? 'Lugar creado' : 'Lugar actualizado', 'ok');
+      }
+    });
+  }
+
+  function borrarLugar(l, closeParent) {
+    if (data.lugares.length <= 1) { toast('Tiene que quedar al menos un lugar'); return; }
+    var ps = prodsDe(l.id);
+    var otros = data.lugares.filter(function (x) { return x.id !== l.id; });
+    var body = ps.length
+      ? '<p class="confirm-txt">“' + esc(l.nombre) + '” tiene ' + pl(ps.length, 'producto', 'productos') + '. ¿A qué lugar los movemos?</p>' +
+        '<div class="field"><label for="f-destino"><span>Mover productos a</span></label><select class="input" id="f-destino">' +
+        otros.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.emoji + ' ' + o.nombre) + '</option>'; }).join('') + '</select></div>'
+      : '<p class="confirm-txt">¿Borrar “' + esc(l.nombre) + '”? No tiene productos.</p>';
+    openModal({
+      title: 'Borrar lugar', body: body, saveLabel: 'Borrar', saveClass: 'red',
+      onSave: function (form) {
+        var sel = $('#f-destino', form);
+        var dest = sel && lugarById(sel.value) ? sel.value : otros[0].id;
+        data.productos.forEach(function (p) { if (p.lugarId === l.id) p.lugarId = dest; });
+        data.compras.forEach(function (c) { if (c.lugarId === l.id) c.lugarId = dest; });
+        data.lugares = data.lugares.filter(function (x) { return x !== l; });
+        save(); closeParent();
+        if (parseRoute().v === 'home' && location.hash.indexOf('lugar') >= 0) go(''); else render();
+        toast('Lugar borrado', 'ok');
+      }
+    });
+  }
+
+  /* --- Compra --- */
+  function modalCompra(opt) {
+    opt = opt || {};
+    if (!data.productos.length) { toast('Primero agregá un producto', 'info'); modalProducto(null, opt.lugarId); return; }
+    var pid = opt.productoId || '';
+    var orden = data.lugares.slice().sort(function (a, b) { return (b.id === opt.lugarId) - (a.id === opt.lugarId); });
+    var options = '<option value="">Elegí un producto…</option>' + orden.map(function (l) {
+      var ps = prodsDe(l.id); if (!ps.length) return '';
+      return '<optgroup label="' + esc(l.emoji + ' ' + l.nombre) + '">' + ps.map(function (p) {
+        return '<option value="' + esc(p.id) + '"' + (p.id === pid ? ' selected' : '') + '>' + esc(p.nombre) + '</option>';
+      }).join('') + '</optgroup>';
+    }).join('');
+    var p0 = prodById(pid);
+    var body =
+      '<div class="field"><label for="c-prod"><span>Producto</span><span class="req">Obligatorio</span></label><select class="input" id="c-prod">' + options + '</select></div>' +
+      '<p class="info-line" id="c-info"></p>' +
+      fStepper('c-cant', 'Cantidad comprada (<span class="u">' + esc(p0 ? p0.unidad : 'unid.') + '</span>)', cant(opt.cantidad || (p0 ? sugerida(p0) : 1)), p0 ? paso(p0.unidad) : 1, '<span class="req">Obligatorio</span>') +
+      '<div class="field"><label for="c-total"><span>Total pagado</span><span class="req">Obligatorio</span></label>' +
+      '<div class="money"><span>$</span><input class="input" id="c-total" inputmode="decimal" placeholder="0" value="' + (opt.total ? esc(cant(Math.round(opt.total))) : '') + '"></div></div>' +
+      '<div class="field"><label for="c-fecha"><span>Fecha</span></label><input class="input" type="date" id="c-fecha" value="' + hoy() + '" max="' + hoy() + '"></div>' +
+      '<div class="total-line"><span>Precio por unidad</span><span id="c-pu">—</span></div>' +
+      '<div class="total-line navy"><span>Va a quedar en stock</span><span id="c-queda">—</span></div>';
+
+    openModal({
+      title: 'Cargar compra', body: body, saveClass: 'blue',
+      onMount: function (form) {
+        var sel = $('#c-prod', form);
+        function upd() {
+          var p = prodById(sel.value);
+          var q = parseNum($('#c-cant', form).value), t = parseNum($('#c-total', form).value);
+          if (!p) { $('#c-info', form).textContent = ''; $('#c-pu', form).textContent = '—'; $('#c-queda', form).textContent = '—'; return; }
+          $('#c-info', form).textContent = 'Hay ' + cant(p.cantidad) + ' ' + p.unidad + (p.precio ? ' · último precio ' + money(p.precio) + '/' + p.unidad : ' · sin precio cargado');
+          $('#c-total', form).placeholder = p.precio && q > 0 ? 'Estimado ' + money(q * p.precio).slice(1) : '0';
+          $('#c-pu', form).textContent = q > 0 && t >= 0 ? money(t / q) + '/' + p.unidad : '—';
+          $('#c-queda', form).textContent = cant(p.cantidad + (q > 0 ? q : 0)) + ' ' + p.unidad;
+        }
+        sel.addEventListener('change', function () {
+          var p = prodById(sel.value);
+          if (p) {
+            $('#c-cant', form).dataset.paso = paso(p.unidad);
+            $('#c-cant', form).value = cant(sugerida(p));
+            $$('.u', form).forEach(function (s) { s.textContent = p.unidad; });
+          }
+          upd();
+        });
+        form.addEventListener('input', upd); upd();
+      },
+      onSave: function (form) {
+        var p = prodById($('#c-prod', form).value);
+        var q = parseNum($('#c-cant', form).value);
+        var t = parseNum($('#c-total', form).value);
+        var f = $('#c-fecha', form).value;
+        var ok = true;
+        ok = setInvalid(form, 'c-prod', !p) && ok;
+        ok = setInvalid(form, 'c-cant', !(q > 0)) && ok;
+        ok = setInvalid(form, 'c-total', isNaN(t)) && ok;
+        ok = setInvalid(form, 'c-fecha', !/^\d{4}-\d{2}-\d{2}$/.test(f)) && ok;
+        if (!ok) { toast('Revisá los campos marcados en rojo'); return false; }
+        p.cantidad = r3(p.cantidad + q);
+        if (t > 0) p.precio = Math.round(t / q * 100) / 100;
+        if (estado(p) === 'ok') p.avisado = false;
+        data.compras.push({ id: uid(), productoId: p.id, producto: p.nombre, lugarId: p.lugarId, cantidad: r3(q), unidad: p.unidad,
+          total: Math.round(t * 100) / 100, fecha: f });
+        data.tildados = data.tildados.filter(function (x) { return x !== p.id; });
+        save(); render();
+        toast('Compra cargada: ' + p.nombre, 'ok');
+      }
+    });
+  }
+
+  /* ===================== Eventos ===================== */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-action]');
+    if (!b || b.closest('#modals')) return;
+    var id = b.dataset.id;
+    switch (b.dataset.action) {
+      case 'go': go(b.dataset.to === 'home' ? '' : b.dataset.to); break;
+      case 'open-lugar': go('lugar/' + encodeURIComponent(id)); break;
+      case 'menos': cambiar(id, -1); break;
+      case 'mas': cambiar(id, 1); break;
+      case 'edit-prod': if (prodById(id)) modalProducto(prodById(id)); break;
+      case 'nuevo-prod': modalProducto(null, b.dataset.lugar); break;
+      case 'nuevo-lugar': modalLugar(null); break;
+      case 'edit-lugar': if (lugarById(id)) modalLugar(lugarById(id)); break;
+      case 'compra': modalCompra({ lugarId: b.dataset.lugar }); break;
+      case 'compra-prod':
+        var p = prodById(id);
+        if (p) modalCompra({ productoId: id, cantidad: sugerida(p), total: sugerida(p) * (p.precio || 0) });
+        break;
+      case 'registrar-tildados': registrarTildados(); break;
+      case 'mes': ui.mes = Math.min(0, ui.mes + (+b.dataset.d)); render(); break;
+      case 'borrar-compra':
+        var c = data.compras.find(function (x) { return x.id === id; });
+        if (c) confirmar('Borrar compra', '¿Borrar la compra de “' + c.producto + '” por ' + money(c.total) + '? Sólo se quita de Gastos, el stock no cambia.', 'Borrar', function () {
+          data.compras = data.compras.filter(function (x) { return x !== c; }); save(); render(); toast('Compra borrada', 'ok');
+        });
+        break;
+      case 'guardar-casa':
+        data.casa = $('#casa').value.trim().slice(0, 40); save(); render(); toast('Nombre guardado', 'ok'); break;
+      case 'notif': activarNotif(); break;
+      case 'backup': backup(); break;
+      case 'restore': $('#file-restore').click(); break;
+      case 'reset':
+        confirmar('Borrar todo', 'Se van a borrar TODOS tus productos, lugares y gastos. Te recomendamos descargar un respaldo antes. ¿Borrar todo?', 'Borrar todo', function () {
+          data = defaults(); ui.q = ''; save(); go(''); toast('Listo, empezaste de cero', 'ok');
+        });
+        break;
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'buscar') { ui.q = e.target.value; $('#home-body').innerHTML = homeBody(); }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.dataset && t.dataset.tildar) {
+      var id = t.dataset.tildar;
+      data.tildados = data.tildados.filter(function (x) { return x !== id; });
+      if (t.checked) data.tildados.push(id);
+      save(); render();
+    }
+    if (t.id === 'file-restore' && t.files && t.files[0]) { restaurar(t.files[0]); t.value = ''; }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { var m = $('#modals').lastElementChild; if (m) $('[data-m="close"]', m).click(); }
+    if (e.key === 'Enter' && e.target.id === 'casa') $('[data-action="guardar-casa"]').click();
+  });
+  window.addEventListener('hashchange', render);
+  // Si los datos cambian en otra pestaña, refrescamos
+  window.addEventListener('storage', function (e) { if (e.key === LS_KEY) { data = load(); render(); } });
+
+  render();
+
+  /* ===================== Service worker (offline) ===================== */
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>

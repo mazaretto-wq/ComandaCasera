@@ -165,6 +165,7 @@ body.con-acciones main{padding-bottom:calc(var(--navh) + 100px + env(safe-area-i
   overflow-wrap:anywhere;max-width:100%}
 .tile .tq{font-size:12px;font-weight:700;color:var(--navy);margin-top:2px}
 .tile .tq small{font-weight:500;color:var(--muted)}
+.tile .tp{font-size:9.5px;color:var(--muted);line-height:1.1;margin-top:1px}
 .tile .tbar{position:absolute;left:0;right:0;bottom:0;height:5px;background:#eceef3}
 .tile .tbar span{display:block;height:100%}
 .tile .tedit{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:8px;background:#eef0f6;color:var(--blue);display:grid;place-items:center}
@@ -329,7 +330,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
 
   /* ===================== Constantes ===================== */
   var LS_KEY = 'comandacasera_v1';
-  var VERSION = '1.3.0';
+  var VERSION = '1.4.0';
   var UNIDADES = ['unid.', 'paq.', 'kg', 'g', 'L', 'ml'];
   var PASO = { 'unid.': 1, 'paq.': 1, 'kg': 0.5, 'L': 0.5, 'g': 100, 'ml': 100 };
   var COLORES = ['#f7a823', '#2f6fde', '#1f9d55', '#e5484d', '#7b4fd6', '#14b8c4', '#ec4899', '#64748b'];
@@ -345,7 +346,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
   var EMOJI_MAP = [
     ['leche', '🥛'], ['yogur', '🥛'], ['queso', '🧀'], ['manteca', '🧈'], ['huevo', '🥚'], ['jamon', '🥓'], ['fiambre', '🥓'], ['salame', '🥓'],
     ['pan', '🍞'], ['galletit', '🍪'], ['galleta', '🍪'], ['bizcoch', '🍪'], ['factura', '🥐'], ['medialuna', '🥐'], ['torta', '🍰'],
-    ['fideo', '🍝'], ['pasta', '🍝'], ['tallarin', '🍝'], ['arroz', '🍚'], ['harina', '🌾'], ['polenta', '🌽'], ['avena', '🥣'], ['cereal', '🥣'],
+    ['fideo', '🍝'], ['pasta', '🍝'], ['tallarin', '🍝'], ['arroz', '🍚'], ['harina', '🌾'], ['polenta', '🌽'], ['avena', '🥣'], ['cereal', '🥣'], ['granola', '🥣'], ['copos', '🥣'], ['muesli', '🥣'], ['almendra', '🥜'], ['nuez', '🥜'], ['mani', '🥜'], ['semilla', '🌱'],
     ['azucar', '🍬'], ['sal', '🧂'], ['aceite', '🫒'], ['vinagre', '🫙'], ['mayonesa', '🫙'], ['ketchup', '🍅'], ['tomate', '🍅'], ['pure', '🍅'],
     ['lata', '🥫'], ['atun', '🐟'], ['pescado', '🐟'], ['merluza', '🐟'], ['pollo', '🍗'], ['carne', '🥩'], ['bife', '🥩'], ['milanesa', '🥩'],
     ['picada', '🥩'], ['asado', '🥩'], ['hamburgues', '🍔'], ['salchicha', '🌭'], ['pizza', '🍕'], ['empanada', '🥟'], ['helado', '🍨'],
@@ -428,7 +429,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
         id: str(p.id, 40), nombre: str(p.nombre, 80).trim() || 'Producto',
         lugarId: ids[p.lugarId] ? p.lugarId : lugares[0].id,
         unidad: UNIDADES.indexOf(p.unidad) >= 0 ? p.unidad : 'unid.',
-        cantidad: num(p.cantidad), minimo: num(p.minimo), ideal: num(p.ideal), precio: num(p.precio), avisado: !!p.avisado, emoji: str(p.emoji, 8)
+        cantidad: num(p.cantidad), minimo: num(p.minimo), ideal: num(p.ideal), precio: num(p.precio), avisado: !!p.avisado, emoji: str(p.emoji, 8), porcion: num(p.porcion)
       };
     });
     var compras = (Array.isArray(d.compras) ? d.compras : []).filter(function (c) {
@@ -470,6 +471,10 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
   function valor(list) { return list.reduce(function (s, p) { return s + p.cantidad * (p.precio || 0); }, 0); }
   function paso(u) { return PASO[u] || 1; }
   function emojiDe(p) { var l = lugarById(p.lugarId); return p.emoji || guessEmoji(p.nombre) || (l ? l.emoji : '📦'); }
+  // Paso fino para el campo "cada consumo descuenta" (permite 35 g, media unidad, etc.)
+  var PASO_FINO = { 'unid.': 0.5, 'paq.': 0.5, 'kg': 0.05, 'L': 0.05, 'g': 5, 'ml': 5 };
+  // Cuánto descuenta cada consumo: lo que definió el usuario o, si no, el paso de la unidad
+  function porcionDe(p) { return p.porcion > 0 ? p.porcion : paso(p.unidad); }
   function sugerida(p) { var s = r3(p.ideal - p.cantidad); return s > 0 ? s : paso(p.unidad); }
   function nivel(p) {
     var top = Math.max(p.ideal, p.minimo, paso(p.unidad));
@@ -541,6 +546,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
     var meta = [];
     if (opt.lugar && l) meta.push(esc(l.emoji + ' ' + l.nombre));
     meta.push('Mín. ' + cant(p.minimo) + ' ' + esc(p.unidad));
+    if (p.porcion > 0 && p.porcion !== paso(p.unidad)) meta.push('Consumo: ' + cant(p.porcion) + ' ' + esc(p.unidad));
     if (p.precio) meta.push(money(p.precio) + '/' + esc(p.unidad));
     return '<div class="prod ' + st + '">' +
       '<div class="prod-info"><div class="prod-nombre">' + esc(p.nombre) + tag + '</div>' +
@@ -579,6 +585,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
       '<button class="tedit" data-action="edit-prod" data-id="' + id + '" aria-label="Editar ' + esc(p.nombre) + '">' + ICON.edit + '</button>' +
       '<div class="te">' + esc(emojiDe(p)) + '</div><div class="tn">' + esc(p.nombre) + '</div>' +
       '<div class="tq">' + cant(p.cantidad) + ' <small>' + esc(p.unidad) + '</small></div>' +
+      '<div class="tp">−' + cant(porcionDe(p)) + ' ' + esc(p.unidad) + ' por toque</div>' +
       '<div class="tbar"><span style="width:' + nv.pct.toFixed(1) + '%;background:' + nv.col + '"></span></div></div>';
   }
 
@@ -770,7 +777,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
     if (dir < 0 && p.cantidad <= 0) { toast('Se terminó: ' + p.nombre); return; }
     var antes = estado(p);
     if (dir < 0) { ui.undo.push({ id: p.id, cantidad: p.cantidad, avisado: p.avisado }); if (ui.undo.length > 30) ui.undo.shift(); }
-    p.cantidad = Math.max(0, r3(p.cantidad + dir * paso(p.unidad)));
+    p.cantidad = Math.max(0, r3(p.cantidad + dir * porcionDe(p)));
     var st = estado(p);
     if (st === 'ok') p.avisado = false;
     if (dir < 0 && st !== 'ok') {
@@ -782,7 +789,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
         notificar(titulo + ': ' + p.nombre, st === 'agotado' ? 'Agregalo a la lista de compras.' : 'Quedan ' + cant(p.cantidad) + ' ' + p.unidad + '.', 'cc-' + p.id);
       }
       else if (st === antes) toast(p.nombre + ': quedan ' + cant(p.cantidad) + ' ' + p.unidad, 'info');
-    } else if (dir < 0) toast('−' + cant(paso(p.unidad)) + ' ' + p.nombre + ' · quedan ' + cant(p.cantidad) + ' ' + p.unidad, 'info');
+    } else if (dir < 0) toast('−' + cant(porcionDe(p)) + ' ' + p.unidad + ' ' + p.nombre + ' · quedan ' + cant(p.cantidad) + ' ' + p.unidad, 'info');
     save(); render();
   }
 
@@ -925,6 +932,8 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
       '<p class="info-line">Te avisa cuando llegue a esta cantidad o menos.</p>' +
       fStepper('f-ideal', 'Cantidad ideal' + uSpan(), cant(p ? p.ideal : 3), paso(u)) +
       '<p class="info-line">Lo que te gusta tener. Se usa para calcular la lista de compras.</p>' +
+      fStepper('f-porcion', 'Cada consumo descuenta' + uSpan(), cant(p ? porcionDe(p) : paso(u)), PASO_FINO[u]) +
+      '<p class="info-line">Lo que se descuenta cada vez que tocás el producto. Ej: granola, 35 g por porción.</p>' +
       '<div class="field"><label for="f-precio"><span>Precio por unidad</span><span class="opt">Opcional</span></label>' +
       '<div class="money"><span>$</span><input class="input" id="f-precio" inputmode="decimal" placeholder="0" value="' + (p && p.precio ? esc(cant(p.precio)) : '') + '"></div></div>' +
       '<div class="field"><label for="f-ptotal"><span>Precio total</span><span class="opt">Opcional</span></label>' +
@@ -967,9 +976,13 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
         form.addEventListener('click', function (e) {
           var b = e.target.closest('[data-u]');
           if (b) {
+            var uViejo = u;
             u = b.dataset.u;
             $$('#f-unidad button', form).forEach(function (x) { x.classList.toggle('on', x === b); });
             $$('[data-paso]', form).forEach(function (i) { i.dataset.paso = paso(u); });
+            var pin = $('#f-porcion', form);
+            pin.dataset.paso = PASO_FINO[u];
+            if (parseNum(pin.value) === paso(uViejo)) pin.value = cant(paso(u));
             $$('.u', form).forEach(function (s) { s.textContent = u; });
           }
           if (e.target.closest('[data-del]')) {
@@ -999,6 +1012,8 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
         ok = setInvalid(form, 'f-cant', isNaN(v.cantidad)) && ok;
         ok = setInvalid(form, 'f-min', isNaN(v.minimo)) && ok;
         ok = setInvalid(form, 'f-ideal', isNaN(v.ideal)) && ok;
+        var porcion = parseNum($('#f-porcion', form).value);
+        ok = setInvalid(form, 'f-porcion', !(porcion > 0)) && ok;
         ok = setInvalid(form, 'f-precio', isNaN(precio)) && ok;
         if (!ok) { toast('Revisá los campos marcados en rojo'); return false; }
         if (v.ideal < v.minimo) { setInvalid(form, 'f-ideal', true); toast('La cantidad ideal no puede ser menor al mínimo'); return false; }
@@ -1008,6 +1023,7 @@ body.modal-open #toast.show{transform:translate(-50%,0)}
         obj.lugarId = lugarById(lugarSel) ? lugarSel : data.lugares[0].id;
         obj.unidad = u;
         obj.cantidad = r3(v.cantidad); obj.minimo = r3(v.minimo); obj.ideal = r3(v.ideal);
+        obj.porcion = r3(porcion);
         obj.precio = Math.round(precio * 100) / 100;
         obj.emoji = $('#f-pemoji', form).value.trim().slice(0, 8);
         if (estado(obj) === 'ok') obj.avisado = false;

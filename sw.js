@@ -1,5 +1,5 @@
 /* ComandaCasera – service worker: cache para funcionar sin internet */
-const CACHE = 'comandacasera-v4';
+const CACHE = 'comandacasera-v5';
 const FONTS = 'comandacasera-fonts-v1';
 const ASSETS = [
   './',

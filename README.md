@@ -49,6 +49,7 @@ Andá a **Ajustes → Activar notificaciones** y aceptá el permiso.
 **Campos de un producto**
 - **Avisar cuando quede**: el mínimo. Si llegás a esa cantidad, te avisa.
 - **Cantidad ideal**: lo que te gusta tener. La lista de compras sugiere comprar la diferencia.
+- **Cada consumo descuenta**: cuánto se resta cada vez que tocás el producto. Ej: granola en g, 35 g por porción.
 - **Emoji**: se elige solo según el nombre (Leche → 🥛). Lo podés cambiar.
 - **Precio por unidad** o **Precio total** (opcionales): poné uno y el otro se calcula solo. Se actualiza cada vez que cargás una compra.
 
